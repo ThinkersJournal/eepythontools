@@ -58,8 +58,7 @@ You can install *eetools* via pip_ from PyPI_:
 Usage
 -----
 
-Please see the `Command-line Reference <Usage_>`_ for details.
-
+* TODO
 
 Contributing
 ------------
@@ -96,4 +95,3 @@ This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter
 .. _pip: https://pip.pypa.io/
 .. github-only
 .. _Contributor Guide: CONTRIBUTING.rst
-.. _Usage: https://eetools.readthedocs.io/en/latest/usage.html

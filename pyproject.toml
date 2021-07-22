@@ -9,9 +9,6 @@ homepage = "https://github.com/ciresnave/eetools"
 repository = "https://github.com/ciresnave/eetools"
 documentation = "https://eetools.readthedocs.io"
 classifiers = [
-    "Programming Language :: Python :: 3.6",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
 ]
 
@@ -19,7 +16,7 @@ classifiers = [
 Changelog = "https://github.com/ciresnave/eetools/releases"
 
 [tool.poetry.dependencies]
-python = "^3.6.1"
+python = "^3.9.1"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.4"
@@ -44,6 +41,8 @@ pre-commit-hooks = "^4.0.1"
 sphinx-rtd-theme = "^0.5.2"
 sphinx-click = "^3.0.1"
 Pygments = "^2.9.0"
+nox = "^2021.6.12"
+nox-poetry = "^0.8.6"
 
 [tool.poetry.scripts]
 eetools = "eetools.__main__:main"
