@@ -1,1 +1,1 @@
-"""Test suite for the eetools package."""
+"""Test suite for the eepythontools package."""

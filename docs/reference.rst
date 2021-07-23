@@ -6,8 +6,8 @@ Reference
     :backlinks: none
 
 
-eetools.__main__
-----------------
+eepythontools.comparitors
+-------------------------
 
-.. automodule:: eetools.__main__
+.. automodule:: eepythontools.comparitors
    :members:

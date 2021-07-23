@@ -2,7 +2,7 @@
 from datetime import datetime
 
 
-project = "eetools"
+project = "eepythontools"
 author = "Eric Evans"
 copyright = f"{datetime.now().year}, {author}"
 extensions = [

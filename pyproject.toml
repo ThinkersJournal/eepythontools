@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "eetools"
+name = "eepythontools"
 version = "0.0.1"
 description = "eetools"
 authors = ["Eric Evans <ciresnave@yahoo.com>"]
@@ -13,7 +13,7 @@ classifiers = [
 ]
 
 [tool.poetry.urls]
-Changelog = "https://github.com/ciresnave/eetools/releases"
+Changelog = "https://github.com/ciresnave/eepythontools/releases"
 
 [tool.poetry.dependencies]
 python = "^3.9.1"
@@ -52,7 +52,7 @@ source = ["src", "*/site-packages"]
 
 [tool.coverage.run]
 branch = true
-source = ["eetools"]
+source = ["eepythontools"]
 
 [tool.coverage.report]
 show_missing = true

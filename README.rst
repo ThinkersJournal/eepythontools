@@ -1,5 +1,5 @@
-eetools
-=======
+eepythontools
+=============
 
 |PyPI| |Python Version| |License|
 
@@ -48,11 +48,11 @@ Requirements
 Installation
 ------------
 
-You can install *eetools* via pip_ from PyPI_:
+You can install *eepythontools* via pip_ from PyPI_:
 
 .. code:: console
 
-   $ pip install eetools
+   $ pip install eepythontools
 
 
 Usage
@@ -71,7 +71,7 @@ License
 -------
 
 Distributed under the terms of the `MIT license`_,
-*eetools* is free and open source software.
+*eepythontools* is free and open source software.
 
 
 Issues
@@ -91,7 +91,7 @@ This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter
 .. _MIT license: https://opensource.org/licenses/MIT
 .. _PyPI: https://pypi.org/
 .. _Hypermodern Python Cookiecutter: https://github.com/cjolowicz/cookiecutter-hypermodern-python
-.. _file an issue: https://github.com/ciresnave/eetools/issues
+.. _file an issue: https://github.com/ciresnave/eepythontools/issues
 .. _pip: https://pip.pypa.io/
 .. github-only
 .. _Contributor Guide: CONTRIBUTING.rst
