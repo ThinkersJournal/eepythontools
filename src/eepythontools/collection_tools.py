@@ -30,6 +30,22 @@ def _mapping_contains_all_from_mapping(
     y_operand: Mapping[Any, Any],
     _start_time: Optional[datetime],
 ) -> bool:
+    """
+    _mapping_contains_all_from_mapping internal function to verify mappings.
+
+    This function is used internally by contains_all_from() and is not meant
+    to be called by itself.
+
+    :param x_operand: Super-Mapping
+    :type x_operand: Mapping[Any, Any]
+    :param y_operand: Sub-Mapping
+    :type y_operand: Mapping[Any, Any]
+    :param _start_time: Time comparison started.
+    :type _start_time: Optional[datetime]
+    :raises ExceededMaxProcessingTime: Raised if max time expires.
+    :return: Whether x_operand contains everything from y_operand.
+    :rtype: bool
+    """
     if _start_time is None:
         _start_time = datetime.now()
     if _start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():
@@ -50,6 +66,24 @@ def _iterable_contains_all_from_iterable(
     first_item_must_match: bool = False,
     _start_time: Optional[datetime] = None,
 ) -> bool:
+    """
+    _iterable_contains_all_from_iterable internal function to verify iterables.
+
+    This function is used internally by contains_all_from() and is not meant
+    to be called by itself.
+
+    :param x_operand: Super-Iterable
+    :type x_operand: Iterable[Any]
+    :param y_operand: Sub-Iterable
+    :type y_operand: Iterable[Any]
+    :param first_item_must_match: [description], Check values of additional matching keys?
+    :type first_item_must_match: bool, optional
+    :param _start_time: Time comparison started.
+    :type _start_time: Optional[datetime], optional
+    :raises ExceededMaxProcessingTime: Raised if max time expires.
+    :return: Whether x_operand contains everything from y_operand.
+    :rtype: bool
+    """
 
     _start_time = datetime.now() if _start_time is None else _start_time
 
@@ -74,7 +108,18 @@ def _iterable_contains_all_from_iterable(
 def is_in_list(
     the_item: Any, the_list: List[Any], first_item_must_match: bool = False
 ) -> bool:
-    """Checks to see if the_item is in the_list."""
+    """
+    is_in_list Checks to see if the_item is in the_list.
+
+    :param the_item: Item to look for.
+    :type the_item: Any
+    :param the_list: List to search in.
+    :type the_list: List[Any]
+    :param first_item_must_match: Check values of additional matches?
+    :type first_item_must_match: bool, optional
+    :return: Whether the_list contains the_item.
+    :rtype: bool
+    """
     try:
         last_match_index = the_list.index(the_item)
     except ValueError:
