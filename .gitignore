@@ -10,3 +10,4 @@
 /src/*.egg-info/
 __pycache__/
 noxtestresults.txt
+.ideas
