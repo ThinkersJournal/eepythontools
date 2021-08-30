@@ -1,18 +1,22 @@
 """Various comparitor functions."""
-from datetime import datetime
-from datetime import timedelta
+from datetime import datetime, timedelta
 from math import isnan
-from typing import Any, Callable
-from typing import Iterable
-from typing import TypeVar
-from typing import Optional
-from typing import List
-from typing import SupportsFloat
-from typing import Mapping
-from eepythontools.date_time_tools import TimeOut
-from eepythontools.function_tools import call_based_on_type
-from eepythontools.function_tools import verify_operands_classes_and_forward_to_callable
+from typing import (
+    Any,
+    Callable,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    SupportsFloat,
+    TypeVar,
+)
 
+from eepythontools.date_time_tools import TimeOut
+from eepythontools.function_tools import (
+    call_based_on_type,
+    verify_operands_classes_and_forward_to_callable,
+)
 
 UnknownType = TypeVar("UnknownType")
 
