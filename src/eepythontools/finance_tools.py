@@ -14,7 +14,7 @@ def is_valid_cusip(cusip: str) -> bool:
     :return: Whether cusip is a valid CUSIP.
     :rtype: bool
     """
-    if len(cusip) is not 9:
+    if len(cusip) != 9:
         return False
     value_of_character: int = 0
     character_sum = 0
