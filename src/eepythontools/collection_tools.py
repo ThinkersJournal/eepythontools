@@ -88,7 +88,6 @@ def _iterable_contains_all_from_iterable(
     :return: Whether x_operand contains everything from y_operand.
     :rtype: bool
     """
-
     _start_time = datetime.now() if _start_time is None else _start_time
 
     if _start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():

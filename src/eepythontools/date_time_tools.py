@@ -47,7 +47,7 @@ class TimeOut:
 
         if end_time is None:
             if time_out is None:
-                raise (SyntaxError("Either end_time or time_out must be specified."))
+                raise SyntaxError("Either end_time or time_out must be specified.")
             self.end_time = self.start_time + time_out
         else:
             self.end_time = (
