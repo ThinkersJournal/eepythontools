@@ -54,7 +54,7 @@ class Publisher(InheritableObject):
             ):
                 full_buffers.append(subscriber_name)
         if full_buffers:
-            raise BufferError("Full Buffer(s): {}", full_buffers)
+            raise BufferError("Full Buffer(s): {}".format(full_buffers))
 
     async def add_subscriber(
         self,
@@ -71,13 +71,16 @@ class Publisher(InheritableObject):
     def remove_subscriber(self, subscription_name: str, subscriber_name: str) -> None:
         if subscription_name not in self.subscribers:
             raise KeyError(
-                "{} is not a subscription within this publisher.", subscription_name
+                "{} is not a subscription within this publisher.".format(
+                    subscription_name
+                )
             )
         if subscriber_name not in self.subscribers[subscription_name]:
             raise KeyError(
-                "{} is not a subscriber in subscription {} in this publisher.",
-                subscriber_name,
-                subscription_name,
+                "{} is not a subscriber in subscription {} in this publisher.".format(
+                    subscriber_name,
+                    subscription_name,
+                )
             )
         self.subscribers[subscription_name][subscriber_name].append(
             {"control": "shutdown"}
@@ -87,7 +90,9 @@ class Publisher(InheritableObject):
     def remove_subscription(self, subscription_name: str) -> None:
         if subscription_name not in self.subscribers:
             raise KeyError(
-                "{} is not a subscription within this publisher.", subscription_name
+                "{} is not a subscription within this publisher.".format(
+                    subscription_name
+                )
             )
         for subscriber in self.subscribers[subscription_name]:
             self.remove_subscriber(subscription_name, subscriber)
