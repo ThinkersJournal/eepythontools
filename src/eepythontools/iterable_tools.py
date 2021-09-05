@@ -18,7 +18,6 @@ def remove_from_iterable(
     :rtype: Union[Iterable[Any], None]
     """
     new_iterable: List[Any] = []
-    assert isinstance(the_iterable, Iterable)
     for item in the_iterable:
         if item not in items_to_remove:
             try:
