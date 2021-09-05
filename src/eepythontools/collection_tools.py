@@ -80,7 +80,7 @@ def _iterable_contains_all_from_iterable(
     :type x_operand: Iterable[Any]
     :param y_operand: Sub-Iterable
     :type y_operand: Iterable[Any]
-    :param first_item_must_match: [description], Check values of additional matching keys?
+    :param first_item_must_match: [description], Check values of additional matches?
     :type first_item_must_match: bool, optional
     :param _start_time: Time comparison started.
     :type _start_time: Optional[datetime], optional
