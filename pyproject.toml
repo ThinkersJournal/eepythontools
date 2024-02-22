@@ -16,7 +16,7 @@ classifiers = [
 Changelog = "https://github.com/ciresnave/eepythontools/releases"
 
 [tool.poetry.dependencies]
-python = "^3"
+python = ">=3.11,<4"
 hypothesis = "^6"
 python-dateutil = "^2"
 types-python-dateutil = "^0"
