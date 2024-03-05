@@ -21,7 +21,7 @@ hypothesis = "^6"
 python-dateutil = "^2"
 types-python-dateutil = "^0"
 pydantic = "^1"
-fastapi = "^0"
+fastapi = ">=0.110,<1.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.4"
