@@ -1,21 +1,10 @@
 """Various comparitor functions."""
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from math import isnan
 from typing import (
     Any,
-    Callable,
-    Iterable,
-    List,
-    Mapping,
-    Optional,
-    SupportsFloat,
     TypeVar,
-)
-
-from eepythontools.date_time_tools import TimeOut
-from eepythontools.function_tools import (
-    call_based_on_type,
-    verify_operands_classes_and_forward_to_callable,
 )
 
 UnknownType = TypeVar("UnknownType")
@@ -32,7 +21,9 @@ class ExceededMaxProcessingTime(Exception):
 def _mapping_contains_all_from_mapping(
     x_operand: Mapping[Any, Any],
     y_operand: Mapping[Any, Any],
-    _start_time: Optional[datetime],
+    _start_time: datetime | None,
+    _recursion_depth: int = 0,
+    max_nesting_depth: int = 10,
 ) -> bool:
     """
     _mapping_contains_all_from_mapping internal function to verify mappings.
@@ -55,11 +46,16 @@ def _mapping_contains_all_from_mapping(
     if _start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():
         raise ExceededMaxProcessingTime(__name__ + "exceeded time out limit.")
 
-    xkeys = x_operand.keys()
-    if set(xkeys) >= y_operand.keys():
+    if x_operand.keys() >= y_operand.keys():
         return all(
-            contains_all_from(x_operand[currentkey], y_operand[currentkey])
-            for currentkey in xkeys
+            contains_all_from(
+                x_operand[currentkey],
+                y_operand[currentkey],
+                max_nesting_depth=max_nesting_depth,
+                _start_time=_start_time,
+                _recursion_depth=_recursion_depth,
+            )
+            for currentkey in y_operand
         )
     return False
 
@@ -68,7 +64,7 @@ def _iterable_contains_all_from_iterable(
     x_operand: Iterable[Any],
     y_operand: Iterable[Any],
     first_item_must_match: bool = False,
-    _start_time: Optional[datetime] = None,
+    _start_time: datetime | None = None,
 ) -> bool:
     """
     _iterable_contains_all_from_iterable internal function to verify iterables.
@@ -104,12 +100,12 @@ def _iterable_contains_all_from_iterable(
 
     return all(
         is_in_list(current_item, x_as_list, first_item_must_match)
-        for current_item in y_operand
+        for current_item in y_as_list
     )
 
 
 def is_in_list(
-    the_item: Any, the_list: List[Any], first_item_must_match: bool = False
+    the_item: Any, the_list: list[Any], first_item_must_match: bool = False
 ) -> bool:
     """
     is_in_list Checks to see if the_item is in the_list.
@@ -127,12 +123,6 @@ def is_in_list(
         last_match_index = the_list.index(the_item)
     except ValueError:
         return False
-    print(
-        "Match: ",
-        the_list[last_match_index],
-        " Match type: ",
-        type(the_list[last_match_index]),
-    )
     the_item_is_match: bool = contains_all_from(the_item, the_list[last_match_index])
     if the_item_is_match:
         return True
@@ -153,12 +143,12 @@ def is_in_list(
 CONTAINS_ALL_FROM_TIMEOUT = timedelta(seconds=30)
 
 
-def contains_all_from(
+def contains_all_from[UnknownType](
     x_operand: UnknownType,
     y_operand: UnknownType,
     first_item_must_match: bool = False,
     max_nesting_depth: int = 10,
-    _start_time: Optional[datetime] = None,
+    _start_time: datetime | None = None,
     _recursion_depth: int = 0,
 ) -> bool:
     """_internal_contains_all_from recursively ensures all values in x are in y.
@@ -184,54 +174,31 @@ def contains_all_from(
 
     start_time = datetime.now() if _start_time is None else _start_time
 
-    all_y_in_x: bool = False
-
     if start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():
-        raise ExceededMaxProcessingTime(__name__ + "exceeded time out limit.")
+        raise ExceededMaxProcessingTime(__name__ + " exceeded time out limit.")
 
     if _recursion_depth >= max_nesting_depth:
-        raise ExceededMaxNestingDepth(__name__ + "exceeded maximum nesting depth.")
+        raise ExceededMaxNestingDepth(__name__ + " exceeded maximum nesting depth.")
 
-    try:
-        all_y_in_x = verify_operands_classes_and_forward_to_callable(
+    # NaN matches only NaN.
+    if isinstance(y_operand, float) and isnan(y_operand):
+        return isinstance(x_operand, float) and isnan(x_operand)
+
+    # Strings are compared whole: their items are strings again, without end.
+    if isinstance(x_operand, (str, bytes)) or isinstance(y_operand, (str, bytes)):
+        return x_operand == y_operand
+
+    if isinstance(x_operand, Mapping) and isinstance(y_operand, Mapping):
+        return _mapping_contains_all_from_mapping(
+            x_operand, y_operand, start_time, _recursion_depth, max_nesting_depth
+        )
+
+    if isinstance(x_operand, Iterable) and isinstance(y_operand, Iterable):
+        return _iterable_contains_all_from_iterable(
             x_operand,
             y_operand,
-            SupportsFloat,
-            lambda x_operand, y_operand: isnan(x_operand) and isnan(y_operand),
+            first_item_must_match=first_item_must_match,
+            _start_time=start_time,
         )
-    except TypeError:
-        pass
 
-    if isinstance(y_operand, SupportsFloat) and isnan(y_operand):
-        return False
-
-    try:
-        all_y_in_x = verify_operands_classes_and_forward_to_callable(
-            x_operand,
-            y_operand,
-            Mapping,
-            lambda x_operand, y_operand: _mapping_contains_all_from_mapping(
-                x_operand, y_operand, _start_time
-            ),
-        )
-    except TypeError:
-        pass
-
-    try:
-        all_y_in_x = verify_operands_classes_and_forward_to_callable(
-            x_operand,
-            y_operand,
-            Iterable,
-            lambda x_operand, y_operand: _iterable_contains_all_from_iterable(
-                x_operand,
-                y_operand,
-                first_item_must_match=first_item_must_match,
-                _start_time=_start_time,
-            ),
-        )
-    except TypeError:
-        pass
-
-    all_y_in_x = x_operand == y_operand
-
-    return all_y_in_x
+    return bool(x_operand == y_operand)

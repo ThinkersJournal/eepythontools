@@ -1,19 +1,21 @@
 """ TCP/IP Pub/Sub Implementation """
-from typing import Dict, Deque, Any, List
-from eepythontools.network_tools.generic_pubsub import Publisher
+from collections import deque
 from socketserver import TCPServer, UDPServer
+from typing import Any
+
+from eepythontools.network_tools.generic_pubsub import Publisher
 
 
 class TCP_Publisher(Publisher, TCPServer):
     def __init__(
         self,
         *args: Any,
-        subscribers: Dict[str, Dict[str, Deque[Dict[str, Any]]]],
-        public_subscriptions: List[str],
+        subscribers: dict[str, dict[str, deque[dict[str, Any]]]],
+        public_subscriptions: list[str],
         exception_on_buffer_full: bool,
         **kwargs: Any
     ) -> None:
-        super(TCP_Publisher, self).__init__(
+        super().__init__(
             *args,
             subscribers=subscribers,
             public_subscriptions=public_subscriptions,
@@ -26,12 +28,12 @@ class UDP_Publisher(Publisher, UDPServer):
     def __init__(
         self,
         *args: Any,
-        subscribers: Dict[str, Dict[str, Deque[Dict[str, Any]]]],
-        public_subscriptions: List[str],
+        subscribers: dict[str, dict[str, deque[dict[str, Any]]]],
+        public_subscriptions: list[str],
         exception_on_buffer_full: bool,
         **kwargs: Any
     ) -> None:
-        super(UDP_Publisher, self).__init__(
+        super().__init__(
             *args,
             subscribers=subscribers,
             public_subscriptions=public_subscriptions,

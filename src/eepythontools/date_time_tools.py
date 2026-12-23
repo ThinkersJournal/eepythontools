@@ -1,9 +1,6 @@
 """Tools relating to dates and times."""
-from datetime import datetime
-from datetime import timedelta
-from datetime import timezone
-from typing import Optional
-from typing import Union
+from datetime import UTC, datetime, timedelta
+
 from dateutil.parser import isoparse
 
 
@@ -15,9 +12,9 @@ class TimeOut:
 
     def __init__(
         self,
-        start_time: Optional[Union[datetime, str, None]],
-        end_time: Optional[Union[datetime, str, None]],
-        time_out: Optional[Union[timedelta, None]],
+        start_time: datetime | str | None | None,
+        end_time: datetime | str | None | None,
+        time_out: timedelta | None | None,
     ):
         """
         __init__ initializes a TimeOut object.
@@ -40,7 +37,7 @@ class TimeOut:
         :type time_out: Optional[Union[timedelta, None]]
         """
         if start_time is None:
-            start_time = datetime.now(datetime.now(timezone.utc).astimezone().tzinfo)
+            start_time = datetime.now(datetime.now(UTC).astimezone().tzinfo)
         self.start_time = (
             isoparse(start_time) if isinstance(start_time, str) else start_time
         )
@@ -57,18 +54,18 @@ class TimeOut:
     def isexpired(self) -> bool:
         """Returns whether or not the TimeOut is expired."""
         return self.end_time < datetime.now(
-            datetime.now(timezone.utc).astimezone().tzinfo
+            datetime.now(UTC).astimezone().tzinfo
         )
 
     def time_elapsed(self) -> timedelta:
         """Returns the elapsed time since TimeOut start time."""
         return (
-            datetime.now(datetime.now(timezone.utc).astimezone().tzinfo)
+            datetime.now(datetime.now(UTC).astimezone().tzinfo)
             - self.start_time
         )
 
     def time_remaining(self) -> timedelta:
         """Returns the remaining time before the TimeOut expires."""
         return self.end_time - datetime.now(
-            datetime.now(timezone.utc).astimezone().tzinfo
+            datetime.now(UTC).astimezone().tzinfo
         )

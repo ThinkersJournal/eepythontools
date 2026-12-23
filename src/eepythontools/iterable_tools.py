@@ -1,12 +1,11 @@
 """Tools relating to lists."""
-from typing import Any, List
-from typing import Iterable
-from typing import Union
+from collections.abc import Iterable
+from typing import Any
 
 
 def remove_from_iterable(
     the_iterable: Iterable[Any], items_to_remove: Iterable[Any]
-) -> Union[Iterable[Any], None]:
+) -> Iterable[Any] | None:
     """
     remove_from_iterable removes any items in items_to_remove from the_iterable.
 
@@ -17,14 +16,5 @@ def remove_from_iterable(
     :return: Iterable containing all remaining items or None if no items left.
     :rtype: Union[Iterable[Any], None]
     """
-    new_iterable: List[Any] = []
-    for item in the_iterable:
-        if item not in items_to_remove:
-            try:
-                new_iterable.append(item)
-            except NameError:
-                new_iterable = [item]
-    try:
-        return new_iterable
-    except NameError:
-        return None
+    unwanted = list(items_to_remove)
+    return [item for item in the_iterable if item not in unwanted] or None

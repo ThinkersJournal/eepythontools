@@ -1,27 +1,23 @@
 import time
-from typing import Any
+from threading import Event
+
 from eepythontools.process_tools import RunRepeatedly
 
 
-class just_a_counter_and_time:
-    counter: int
-    start_time: float
+def test_run_repeatedly():
+    calls = []
+    third_call = Event()
 
-    def __init__(self) -> None:
-        self.counter = 0
-        self.start_time = time.time()
+    def record(value, key):
+        calls.append((value, key))
+        if len(calls) >= 3:
+            third_call.set()
 
-    def increment_counter(self, *args: Any, **kwargs: Any) -> None:
-        self.counter += self.counter
-
-    def elapsed_time(self) -> float:
-        return time.time() - self.start_time
-
-
-def test_run_repeatedly() -> None:
-    counter_and_time = just_a_counter_and_time()
-    test_thread = RunRepeatedly(1, counter_and_time.increment_counter)
-    test_thread.start()
-    time.sleep(10)
-    test_thread.stop()
-    assert counter_and_time.counter > 8
+    timer = RunRepeatedly(0.01, record, 1, key=2)
+    assert third_call.wait(timeout=10)
+    timer.stop()
+    time.sleep(0.1)
+    count = len(calls)
+    time.sleep(0.1)
+    assert len(calls) == count
+    assert calls[0] == (1, 2)

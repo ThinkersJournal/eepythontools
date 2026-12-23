@@ -1,10 +1,8 @@
 """Tools and strategies to be used with Hypothesis."""
-from typing import Any
-from typing import Tuple
-from typing import Callable  # pylint: disable=W0611
-from typing import List
-from typing import Iterable
-from typing import Dict
+from collections.abc import Callable
+from typing import (
+    Any,
+)
 
 # from hypothesis.strategies import composite
 # from hypothesis.strategies import SearchStrategy
@@ -12,27 +10,27 @@ from hypothesis import strategies as st
 
 
 @st.composite
-def anytuple(draw: Callable[[Any], Any]) -> st.SearchStrategy[Tuple[Any]]:
+def anytuple(draw: Callable[[Any], Any]) -> Any:
     """Hypothesis strategy that returns a tuple containing anything."""
-    return draw(st.deferred(lambda: st.tuples(anything())))  # type: ignore[no-any-return]
+    return draw(st.deferred(lambda: st.tuples(anything())))
 
 
 @st.composite
-def anylist(draw: Callable[[Any], Any]) -> st.SearchStrategy[List[Any]]:
+def anylist(draw: Callable[[Any], Any]) -> Any:
     """Hypothesis strategy that returns a list containing anything."""
-    return draw(st.deferred(lambda: st.lists(anything())))  # type: ignore[no-any-return]
+    return draw(st.deferred(lambda: st.lists(anything())))
 
 
 @st.composite
-def anyiterable(draw: Callable[[Any], Any]) -> st.SearchStrategy[Iterable[Any]]:
+def anyiterable(draw: Callable[[Any], Any]) -> Any:
     """Hypothesis strategy that returns an iterable containing anything."""
-    return draw(st.deferred(lambda: st.iterables(anything())))  # type: ignore[no-any-return]
+    return draw(st.deferred(lambda: st.iterables(anything())))
 
 
 @st.composite
-def anydict(draw: Callable[[Any], Any]) -> st.SearchStrategy[Dict[str, Any]]:
+def anydict(draw: Callable[[Any], Any]) -> Any:
     """Hypothesis strategy that returns a dict containing any values."""
-    return draw(st.deferred(lambda: st.dictionaries(st.text(), anything())))  # type: ignore[no-any-return]  # fmt: skip # noqa: E501 pylint: disable=C0301
+    return draw(st.deferred(lambda: st.dictionaries(st.text(), anything())))  # fmt: skip # noqa: E501 pylint: disable=C0301
 
 
 @st.composite
