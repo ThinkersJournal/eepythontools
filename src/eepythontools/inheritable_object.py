@@ -12,4 +12,4 @@ class InheritableObject:
 
     def __init__(self, *args: Any, **kwargs: Any):
         """ __init__ eats all arguments and calls the super().__init__(). """
-        super(InheritableObject, self).__init__()
+        super().__init__()

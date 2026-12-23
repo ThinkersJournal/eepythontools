@@ -1,20 +1,17 @@
 """Tools that help with functions/methods."""
-from typing import TypeVar
-from typing import OrderedDict
-from typing import Callable
-from typing import Optional
-from typing import Any
-
+from collections import OrderedDict
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 T = TypeVar("T")
 
 
-def call_based_on_type(
+def call_based_on_type[T](
     type_to_func_mapping: OrderedDict[type, Callable[..., T]],
     variable: T,
     *args: Any,
     **kwargs: Any
-) -> Optional[Any]:
+) -> Any | None:
     """
     call_based_on_type calls Callable based on argument type.
 

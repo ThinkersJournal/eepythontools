@@ -1,33 +1,30 @@
+from collections.abc import Callable
 from threading import Timer
 from typing import Any
-from typing import List
-from typing import Callable
-from typing import Optional
-from typing import Union
 
 
 class RunRepeatedly:
     """Runs a Callable repeatedly."""
 
-    _timer: Union[Timer, None]
-    interval: int
-    function: List[Callable[[Optional[Any], Optional[Any]], Optional[Any]]]
+    _timer: Timer | None
+    interval: float
+    function: list[Callable[..., Any]]
     args: Any
     kwargs: Any
     is_running: bool
 
     def __init__(
         self,
-        interval: int,
-        function: Callable[[Optional[Any], Optional[Any]], Optional[Any]],
+        interval: float,
+        function: Callable[..., Any],
         *args: Any,
         **kwargs: Any
     ):
         """
-        __init__ initializes a RunRepeatedly object. Does NOT start it.
+        __init__ initializes a RunRepeatedly object and starts it.
 
         :param interval: Time in seconds to wait between runs.
-        :type interval: int
+        :type interval: float
         :param function: Callable to run.
         :type function: Callable[[Optional[Any], Optional[Any]], Optional[Any]]
         """
@@ -43,9 +40,11 @@ class RunRepeatedly:
         """
         _run restarts the timer and then executes the callable.
         """
+        if not self.is_running:
+            return
         self.is_running = False
         self.start()
-        self.function[0](self.args, self.kwargs)
+        self.function[0](*self.args, **self.kwargs)
 
     def start(self) -> None:
         """

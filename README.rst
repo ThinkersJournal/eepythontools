@@ -1,104 +1,53 @@
 eepythontools
 =============
 
-|PyPI| |Python Version| |License|
+A collection of small Python tools. Work in progress: it is not published to PyPI and its
+interfaces can change. (The ``eetools`` project on PyPI is not this package.)
 
-|Read the Docs| |Tests| |Codecov|
+Modules
+-------
 
-|pre-commit| |Black|
+- ``collection_tools``: ``contains_all_from`` checks that one value contains another,
+  through nested mappings and iterables.
+- ``date_time_tools``: ``TimeOut``, a countdown that does not run in the background.
+- ``finance_tools``: ``is_valid_cusip``.
+- ``function_tools``: dispatch a call on the type of an argument.
+- ``graph_tools``: ``Graph`` and ``GraphNode``.
+- ``hypothesis_tools``: Hypothesis strategies for arbitrary values.
+- ``inheritable_object``: an ``object`` whose ``__init__`` accepts any arguments.
+- ``iterable_tools``: ``remove_from_iterable``.
+- ``process_tools``: ``RunRepeatedly``, call a function on a timer.
+- ``unicode_tools``: caseless Unicode comparisons.
+- ``network_tools.generic_pubsub``: an in-process ``Publisher``.
 
-.. |PyPI| image:: https://img.shields.io/pypi/v/eetools.svg
-   :target: https://pypi.org/project/eetools/
-   :alt: PyPI
-.. |Python Version| image:: https://img.shields.io/pypi/pyversions/eetools
-   :target: https://pypi.org/project/eetools
-   :alt: Python Version
-.. |License| image:: https://img.shields.io/pypi/l/eetools
-   :target: https://opensource.org/licenses/MIT
-   :alt: License
-.. |Read the Docs| image:: https://img.shields.io/readthedocs/eetools/latest.svg?label=Read%20the%20Docs
-   :target: https://eetools.readthedocs.io/
-   :alt: Read the documentation at https://eetools.readthedocs.io/
-.. |Tests| image:: https://github.com/ciresnave/eetools/workflows/Tests/badge.svg
-   :target: https://github.com/ciresnave/eetools/actions?workflow=Tests
-   :alt: Tests
-.. |Codecov| image:: https://codecov.io/gh/ciresnave/eetools/branch/main/graph/badge.svg
-   :target: https://codecov.io/gh/ciresnave/eetools
-   :alt: Codecov
-.. |pre-commit| image:: https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white
-   :target: https://github.com/pre-commit/pre-commit
-   :alt: pre-commit
-.. |Black| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
-   :alt: Black
+``network_tools.tcp_pubsub`` does not work: its classes cannot be constructed and no network
+protocol is written.
 
-Warning: Work in progress!  Not fully functional!
+.. github-only
 
-Overview
---------
+Development
+-----------
 
-* TODO
-
-
-Features
---------
-
-* TODO
-
-
-Requirements
-------------
-
-* TODO
-
-
-Installation
-------------
-
-You can install *eepythontools* via pip_ from PyPI_:
+Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 
-   $ pip install eepythontools
+   $ uv sync
+   $ uv run ruff check
+   $ uv run mypy
+   $ uv run pytest
 
-
-Usage
------
-
-* TODO
-
-Contributing
-------------
-
-Contributions are very welcome.
-To learn more, see the `Contributor Guide`_.
-
+See the `Contributor Guide <CONTRIBUTING.rst>`_.
 
 License
 -------
 
-Distributed under the terms of the `MIT license`_,
-*eepythontools* is free and open source software.
-
-
-Issues
-------
-
-If you encounter any problems,
-please `file an issue`_ along with a detailed description.
-
+MIT, see `LICENSE.rst <LICENSE.rst>`_.
 
 Credits
 -------
 
-This project was generated from `@cjolowicz`_'s `Hypermodern Python Cookiecutter`_ template.
-
-.. _@cjolowicz: https://github.com/cjolowicz
-.. _Cookiecutter: https://github.com/audreyr/cookiecutter
-.. _MIT license: https://opensource.org/licenses/MIT
-.. _PyPI: https://pypi.org/
-.. _Hypermodern Python Cookiecutter: https://github.com/cjolowicz/cookiecutter-hypermodern-python
-.. _file an issue: https://github.com/ciresnave/eepythontools/issues
-.. _pip: https://pip.pypa.io/
-.. github-only
-.. _Contributor Guide: CONTRIBUTING.rst
+This project was generated from
+`@cjolowicz <https://github.com/cjolowicz>`_'s
+`Hypermodern Python Cookiecutter <https://github.com/cjolowicz/cookiecutter-hypermodern-python>`_
+template.

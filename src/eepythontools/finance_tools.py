@@ -1,8 +1,10 @@
 """
 Tools related to money, the stock market, etc.
 """
-from eepythontools.unicode_tools import less_than_or_equal_caseless
-from eepythontools.unicode_tools import greater_than_or_equal_caseless
+from string import ascii_uppercase, digits
+
+# A character's CUSIP value is its position here.
+_CUSIP_CHARACTERS = digits + ascii_uppercase + "*@#"
 
 
 def is_valid_cusip(cusip: str) -> bool:
@@ -14,32 +16,16 @@ def is_valid_cusip(cusip: str) -> bool:
     :return: Whether cusip is a valid CUSIP.
     :rtype: bool
     """
-    if len(cusip) != 9:
+    if len(cusip) != 9 or cusip[8] not in digits:
         return False
-    value_of_character: int = 0
     character_sum = 0
-    for character_counter in range(8):
-        current_character = cusip[character_counter]
-        if greater_than_or_equal_caseless(
-            current_character, "0"
-        ) and less_than_or_equal_caseless(current_character, "9"):
-            value_of_character = ord(current_character) - ord("0")
-        elif greater_than_or_equal_caseless(
-            current_character, "a"
-        ) and less_than_or_equal_caseless(current_character, "z"):
-            p = ord(current_character) - ord("a")
-            value_of_character = p + 9
-        elif current_character == "*":
-            value_of_character = 36
-        elif current_character == "@":
-            value_of_character = 37
-        elif current_character == "#":
-            value_of_character = 38
-        if character_counter % 2 == 0:
-            value_of_character *= 2
+    for position, character in enumerate(cusip[:8].upper()):
+        if character in _CUSIP_CHARACTERS:
+            value = _CUSIP_CHARACTERS.index(character)
+        else:
+            return False
+        if position % 2 == 1:
+            value *= 2
+        character_sum += value // 10 + value % 10
 
-        character_sum = (
-            character_sum + int(value_of_character / 10) + value_of_character % 10
-        )
-
-    return (ord(cusip[8]) - ord("0")) == ((10 - (character_sum % 10)) % 10)
+    return int(cusip[8]) == (10 - character_sum % 10) % 10
