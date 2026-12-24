@@ -26,7 +26,7 @@ protocol is written.
 Install
 -------
 
-Python 3.13 or newer. From a clone of https://github.com/ciresnave/eepythontools:
+Python 3.13 or newer. From a clone of https://github.com/ThinkersJournal/eepythontools:
 
 .. code:: console
 
