@@ -1,6 +1,6 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit 7531b84 (2026-12-24), limit 60 s per mutant: 945 listed, 925 killed, 20 survived, 0 timeouts, 0 without a test run.
+Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit 7531b84 (2026-12-24), limit 60 s per mutant against a baseline suite time of 9.5 s (80 tests, measured at 5650be3, no mutation applied): 945 listed, 925 killed, 20 survived, 0 timeouts, 0 without a test run.
 
 Earlier partial runs (every module but `collection_tools.py`, then `collection_tools.py` alone, then survivors only re-run after new tests) gave the same 925 and 20; the full run is the number to quote. The survivors are the same 20 as in those runs, listed by file and line.
 
