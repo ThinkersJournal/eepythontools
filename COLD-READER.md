@@ -8,3 +8,7 @@ Fixed in README, each pinned by a test in `tests/test_readme_cold_reader.py` (ch
 
 Left, with reasons: 2 and 1 (import path) are answered by the usage block; 10 (nesting depth boundary) and 11 (timeout monkeypatch) are in the README and `tests/test_survivors_round5.py`; 21 (hypothesis NaN) and 18 (Graph listing nodes: no traversal API exists) are limits, not claims; "SyntaxError for bad arguments" is already stated; `tcp_pubsub` import is stated as non-working.
 Not run: a README trial on the text edited after this one (untrialled).
+
+## Narrow check on the edited text (Haiku, edited sentences only; not a README trial)
+Found and fixed: eepy: list-of-mapping containment wording (now: mappings by containment, list items by equality; test), "give an end or a duration" vs "end wins" (comment amended), remove_from_iterable bullet (rewritten), naive datetimes (now stated; test). Left: "interval" unit (seconds, stated in the usage block). p2s: Poetry `optional = true` vs project tables (now scoped to files without `[project.optional-dependencies]`), "present" (now: the key is there, even empty; test), repeats (exact text, first keeps place; test), "markers" (now environment markers).
+The sentences edited after this check are untrialled.

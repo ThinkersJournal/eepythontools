@@ -108,3 +108,14 @@ def test_run_repeatedly_passes_arguments() -> None:
     assert done.wait(5)
     repeater.stop()
     assert seen[0] == ((1,), {"k": 2})
+
+
+def test_a_mapping_inside_a_list_must_be_equal_not_contained() -> None:
+    assert contains_all_from({"a": [1, 2]}, {"a": [2]})
+    assert not contains_all_from([{"a": [1, 2]}], [{"a": [2]}])
+
+
+def test_naive_datetimes_fail_only_when_compared() -> None:
+    timeout = TimeOut(datetime(2000, 1, 1), datetime(2000, 1, 2), None)
+    with pytest.raises(TypeError):
+        timeout.isexpired()

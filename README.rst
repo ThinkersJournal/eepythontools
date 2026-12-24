@@ -63,7 +63,7 @@ Import each name from its module. This block is run by the tests.
    assert not contains_all_from("abc", "ab")  # strings are compared whole
    assert not contains_all_from([{"a": 1, "b": 2}], [{"a": 1}])  # list items must be equal
 
-   # start, end, duration: give an end or a duration. None as start means now.
+   # start, end, duration: give an end or a duration (the end wins if both). None as start means now.
    timer = TimeOut(None, None, timedelta(minutes=5))
    assert not timer.isexpired()
    assert timer.time_elapsed() < timer.time_remaining()
@@ -140,15 +140,18 @@ Also worth knowing:
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
   subscriber.
-- ``contains_all_from`` ignores the order of list items but counts repeats: ``[1, 2, 3]``
+- ``contains_all_from`` matches mappings by containment, but a list item only by equality: a mapping
+  or list inside a list must be equal, so ``[{"a": [1, 2]}]`` does not contain ``[{"a": [2]}]``.
+  It ignores the order of list items but counts repeats: ``[1, 2, 3]``
   contains ``[3, 1]``, and ``[1]`` does not contain ``[1, 1]``.
 - If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
   negative, and a start in the future does not change it (it is the time to the end). Naive
-  date strings are accepted by the constructor and fail with ``TypeError`` at ``isexpired()``;
+  date strings and datetimes are accepted by the constructor and fail with ``TypeError`` at ``isexpired()``;
   ``Z`` counts as UTC.
 - ``is_valid_cusip`` accepts lower case and raises ``TypeError`` for anything but a string.
-- ``remove_from_iterable`` removes every occurrence, compares with ``==``, and returns a
-  list for any iterable (``None`` when nothing is left, including for empty input).
+- ``remove_from_iterable(items, unwanted)`` drops every item that equals (``==``) one of
+  ``unwanted``, keeps the order, and returns a new list for any iterable ``items``, or ``None``
+  if nothing is left (also for empty ``items``).
 - ``compare_caseless`` and its relatives (``less_than_caseless``, ``greater_than_caseless``
   and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
   but ``"e"`` does not equal ``"\u00e9"``.
