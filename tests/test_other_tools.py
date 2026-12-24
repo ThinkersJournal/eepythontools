@@ -47,3 +47,12 @@ def test_publisher():
     publisher.publish("nobody-listens", 1)
     publisher.remove_subscription("news")
     assert publisher.subscribers == {}
+
+
+def test_publish_that_fills_a_buffer_raises_after_delivering():
+    publisher = Publisher(exception_on_buffer_full=True)
+    for name in ("one", "two"):
+        publisher.add_subscriber("news", name, lambda buffer: True, buffer_size=1)
+    with pytest.raises(BufferError):
+        publisher.publish("news", 1)
+    assert [list(b) for b in publisher.subscribers["news"].values()] == [[{"data": 1}]] * 2

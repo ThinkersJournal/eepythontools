@@ -112,9 +112,15 @@ Import each name from its module. This block is run by the tests.
 
    # The subscriber function runs once, on its own thread, and gets a deque that the
    # publisher appends to. It must do its own loop; here it only records the deque.
-   inbox = []
+   inbox, started = [], threading.Event()
+
+   def subscriber(buffer):
+       inbox.append(buffer)
+       started.set()
+
    publisher = Publisher()
-   publisher.add_subscriber("news", "me", inbox.append, buffer_size=32)
+   publisher.add_subscriber("news", "me", subscriber, buffer_size=32)
+   assert started.wait(5)
    publisher.publish("news", "hello")
    publisher.remove_subscriber("news", "me")  # appends {"control": "shutdown"}
    assert list(inbox[0]) == [{"data": "hello"}, {"control": "shutdown"}]
@@ -125,8 +131,17 @@ Also worth knowing:
   and ``ExceededMaxProcessingTime`` after 30 seconds.
 - ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give date strings and
   ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared.
+- Both exceptions are in ``collection_tools``; the 30 seconds is its
+  ``CONTAINS_ALL_FROM_TIMEOUT``.
+- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
+- A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
+  ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
+  for the subscriber's thread.
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
-  ``publish`` raises ``BufferError`` once a buffer is full.
+  the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
+  subscriber.
+- ``RunRepeatedly`` keeps going if the function raises. Calls can overlap if one outlasts the
+  interval, and ``stop()`` does not wait for a call in progress.
 
 .. github-only
 
