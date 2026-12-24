@@ -44,7 +44,7 @@ def _mapping_contains_all_from_mapping(
     if _start_time is None:
         _start_time = datetime.now()
     if _start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():
-        raise ExceededMaxProcessingTime(__name__ + "exceeded time out limit.")
+        raise ExceededMaxProcessingTime(__name__ + " exceeded time out limit.")
 
     if x_operand.keys() >= y_operand.keys():
         return all(
@@ -89,7 +89,7 @@ def _iterable_contains_all_from_iterable(
     _start_time = datetime.now() if _start_time is None else _start_time
 
     if _start_time + CONTAINS_ALL_FROM_TIMEOUT <= datetime.now():
-        raise ExceededMaxProcessingTime(__name__ + "exceeded time out limit.")
+        raise ExceededMaxProcessingTime(__name__ + " exceeded time out limit.")
 
     x_as_list = list(x_operand)
     y_as_list = list(y_operand)
