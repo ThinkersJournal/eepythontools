@@ -9,5 +9,5 @@
 6. A fresh reader given only the README uses the library with no guesses; fix what they guess.
 7. Keep dependencies at their latest versions and the newest Python in CI.
 8. Sweep open issues and PRs weekly until each has a disposition.
-9. Mutation test the package and record the tool and baseline.
+9. Mutation test the package and record the tool and baseline. Baseline 2026-12-24: cosmic-ray 8.9.0 on `src/eepythontools`, 377 of 926 killed, 539 survived, 10 without a test run (no mutation could be applied), 3 timeouts counted as killed (limit 60 s). Rounds 1 and 2 (d717116): 546 of 945 killed, 388 survived, 11 without a test run.
 10. Publish to PyPI.
