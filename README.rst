@@ -140,6 +140,26 @@ Also worth knowing:
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
   subscriber.
+- ``contains_all_from`` ignores the order of list items but counts repeats: ``[1, 2, 3]``
+  contains ``[3, 1]``, and ``[1]`` does not contain ``[1, 1]``.
+- If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
+  negative, and a start in the future does not change it (it is the time to the end). Naive
+  date strings are accepted by the constructor and fail with ``TypeError`` at ``isexpired()``;
+  ``Z`` counts as UTC.
+- ``is_valid_cusip`` accepts lower case and raises ``TypeError`` for anything but a string.
+- ``remove_from_iterable`` removes every occurrence, compares with ``==``, and returns a
+  list for any iterable (``None`` when nothing is left, including for empty input).
+- ``compare_caseless`` and its relatives (``less_than_caseless``, ``greater_than_caseless``
+  and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
+  but ``"e"`` does not equal ``"\u00e9"``.
+- ``call_based_on_type`` takes any mapping and passes extra arguments on to the function.
+- A node may be its own neighbour, and ``remove_graph_neighbor`` on a non-neighbour raises
+  ``GraphNeighborDoesNotExistError``.
+- ``publish`` to a topic nobody subscribed to does nothing. ``remove_subscriber`` raises
+  ``KeyError`` for an unknown topic or name. Adding a name twice replaces its buffer: the
+  first subscriber's thread keeps running but receives nothing more.
+- ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
+  function.
 - ``RunRepeatedly`` keeps going if the function raises. Calls can overlap if one outlasts the
   interval, and ``stop()`` does not wait for a call in progress.
 

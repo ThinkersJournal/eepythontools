@@ -1,0 +1,10 @@
+# Cold-reader trial (README only), 2026-12-24
+
+Reader: fresh Sonnet subagent, README pasted, no tools. (A Haiku reading of the same text was also taken; it is **not** a cold trial, and its guesses were a subset.) 25 guesses, 7 tensions.
+
+Fixed in README, each pinned by a test in `tests/test_readme_cold_reader.py` (checked against the code first; guess numbers are the reader's):
+- 7/12: list order ignored, repeats counted; TimeOut end beats duration; 14: `time_remaining()` negative after expiry; 13/16: naive strings fail at `isexpired()`, `Z` is UTC; future start unchanged.
+- 17: CUSIP takes lower case, TypeError for non-str. 22: remove_from_iterable removes all, returns list, None when empty. 23: caseless = casefold + NFD (not accent stripping); relations list. 3/4: call_based_on_type takes any mapping, forwards args. 19/20: self-loop allowed; removing a stranger raises `GraphNeighborDoesNotExistError`. 25: publish with no subscribers is a no-op, unknown remove raises KeyError, duplicate name replaces the buffer. 24: RunRepeatedly passes args.
+
+Left, with reasons: 2 and 1 (import path) are answered by the usage block; 10 (nesting depth boundary) and 11 (timeout monkeypatch) are in the README and `tests/test_survivors_round5.py`; 21 (hypothesis NaN) and 18 (Graph listing nodes: no traversal API exists) are limits, not claims; "SyntaxError for bad arguments" is already stated; `tcp_pubsub` import is stated as non-working.
+Not run: a README trial on the text edited after this one (untrialled).
