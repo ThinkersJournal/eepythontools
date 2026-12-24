@@ -127,10 +127,11 @@ Import each name from its module. This block is run by the tests.
 
 Also worth knowing:
 
-- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` at 10 levels (``max_nesting_depth``)
-  and ``ExceededMaxProcessingTime`` after 30 seconds (``CONTAINS_ALL_FROM_TIMEOUT``); both
+- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` when nesting reaches 10 levels (the default of the
+  ``max_nesting_depth`` argument)
+  and ``ExceededMaxProcessingTime`` after 30 seconds (``CONTAINS_ALL_FROM_TIMEOUT``, a module constant); both
   exceptions are in ``collection_tools``.
-- ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give date strings and
+- ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give ``TimeOut`` date strings and
   ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and
   ``time_remaining()``).
 - ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
@@ -146,7 +147,7 @@ Also worth knowing:
   contains ``[3, 1]``, and ``[1]`` does not contain ``[1, 1]``.
 - If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
   negative, and a start in the future does not change it (it is the time to the end). Naive
-  date strings and datetimes are accepted by the constructor and fail with ``TypeError`` at ``isexpired()``;
+  date strings and datetimes are accepted by the constructor and fail with ``TypeError`` when first compared (``isexpired()``, ``time_elapsed()``, ``time_remaining()``);
   ``Z`` counts as UTC.
 - ``is_valid_cusip`` accepts lower case and raises ``TypeError`` for anything but a string.
 - ``remove_from_iterable(items, unwanted)`` drops every item that equals (``==``) one of
