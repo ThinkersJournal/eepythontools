@@ -20,9 +20,6 @@ Modules
 - ``unicode_tools``: caseless Unicode comparisons.
 - ``network_tools.generic_pubsub``: an in-process ``Publisher``.
 
-``network_tools.tcp_pubsub`` does not work: its classes cannot be constructed and no network
-protocol is written.
-
 Install
 -------
 
@@ -142,6 +139,8 @@ Also worth knowing:
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
   subscriber.
+- ``first_item_must_match`` is accepted and has no effect: list items match only by equality, so
+  the first matching item and any matching item give the same answer.
 - ``contains_all_from`` matches mappings by containment, but a list item only by equality: a mapping
   or list inside a list must be equal, so ``[{"a": [1, 2]}]`` does not contain ``[{"a": [2]}]``.
   It ignores the order of list items but counts repeats: ``[1, 2, 3]``
