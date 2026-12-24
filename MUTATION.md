@@ -1,16 +1,10 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0 on all of `src/eepythontools`, 2026-12-24, limit 60 s per mutant, no timeouts and no mutant without a test run in either run. Two runs, then survivors only re-run after tests were added, so **the totals below are a partial rerun, not one run at one SHA**; a full run at the final SHA is pending.
+Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit 7531b84 (2026-12-24), limit 60 s per mutant: 945 listed, 925 killed, 20 survived, 0 timeouts, 0 without a test run.
 
-| Part | Listed | Killed | Survived | Timeouts |
-|---|---|---|---|---|
-| every module except `collection_tools.py`: first pass | 663 | 568 | 95 | 0 |
-| ... after `tests/test_survivors_round5.py`, survivors re-run only | 663 | 647 | 16 | 0 |
-| `collection_tools.py`: first pass (current tests) | 282 | 264 | 18 | 0 |
-| ... after the same file, survivors re-run only | 282 | 278 | 4 | 0 |
-| **whole package, combined** | **945** | **925** | **20** | **0** |
+Earlier partial runs (every module but `collection_tools.py`, then `collection_tools.py` alone, then survivors only re-run after new tests) gave the same 925 and 20; the full run is the number to quote. The survivors are the same 20 as in those runs, listed by file and line.
 
-The 20 survivors are all equivalent (reasoned, not proven):
+All 20 survivors are equivalent (reasoned, not proven):
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
