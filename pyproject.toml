@@ -8,7 +8,6 @@ license = "MIT"
 license-files = ["LICENSE.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
 dependencies = [
-    "fastapi>=0.168.4",
     "hypothesis>=6.177.3",
     "pydantic>=2.14.4",
     "python-dateutil>=2.9.0",
@@ -37,6 +36,7 @@ testpaths = ["tests"]
 
 [tool.mypy]
 files = ["src"]
+strict = true
 
 [tool.ruff]
 line-length = 95
