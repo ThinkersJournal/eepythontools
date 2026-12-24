@@ -1,6 +1,16 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0, rerun 2026-12-24 on every module of `src/eepythontools` except `collection_tools.py` (663 mutants; limit 60 s). First pass: 568 killed, 95 survived. `tests/test_survivors_round5.py` then killed 79 of the 95 (survivors re-run only; the other 568 were not re-run after the new tests were added). Result: 647 of 663 killed, 16 survived, all equivalent (reasoned, not proven).
+Tool: cosmic-ray 8.9.0 on all of `src/eepythontools`, 2026-12-24, limit 60 s per mutant, no timeouts and no mutant without a test run in either run. Two runs, then survivors only re-run after tests were added, so **the totals below are a partial rerun, not one run at one SHA**; a full run at the final SHA is pending.
+
+| Part | Listed | Killed | Survived | Timeouts |
+|---|---|---|---|---|
+| every module except `collection_tools.py`: first pass | 663 | 568 | 95 | 0 |
+| ... after `tests/test_survivors_round5.py`, survivors re-run only | 663 | 647 | 16 | 0 |
+| `collection_tools.py`: first pass (current tests) | 282 | 264 | 18 | 0 |
+| ... after the same file, survivors re-run only | 282 | 278 | 4 | 0 |
+| **whole package, combined** | **945** | **925** | **20** | **0** |
+
+The 20 survivors are all equivalent (reasoned, not proven):
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
@@ -13,9 +23,9 @@ Tool: cosmic-ray 8.9.0, rerun 2026-12-24 on every module of `src/eepythontools` 
 | equivalent | 1 | `date_time_tools.py` 56, `<` to `<=` | Differs only at an exact clock tick |
 | equivalent | 1 | `generic_pubsub.py` 54, `>` to `>=` | Same: exact clock tick |
 | equivalent | 2 | `generic_pubsub.py` 60, `<=` to `==` and to `is` | The deque is bounded, so its length never exceeds `maxlen`; small ints |
+| equivalent | 3 | `collection_tools.py` 46, 91, 202, `<=` to `<` on the timeout check | Differs only at an exact clock tick |
+| equivalent | 1 | `collection_tools.py` 158, `> 0` to `!= 0` | The remaining count is `count - 1` after the item was found, so it is never below zero |
 | logging-only | 0 | | |
 | unreachable | 0 | | |
 | needs-a-slow-test | 0 | | |
 | needs-network | 0 | | |
-
-`collection_tools.py` is not covered here: rerun alone it killed 220 of 282; its 62 survivors are not yet classified.

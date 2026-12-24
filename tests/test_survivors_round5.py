@@ -202,3 +202,85 @@ def test_stop_marks_the_timer_not_running() -> None:
     assert timer.is_running
     timer.stop()
     assert not timer.is_running
+
+
+# The private helpers and is_in_list carry their own defaults for the nesting depth
+# (start at 0, stop at 10); nothing else passes them, so these pin them.
+def _nested_lists(levels: int) -> object:
+    value: object = 1
+    for _ in range(levels):
+        value = [value]
+    return value
+
+
+def _nested_mappings(levels: int) -> object:
+    value: object = 1
+    for _ in range(levels):
+        value = {"k": value}
+    return value
+
+
+def test_mapping_helper_default_nesting_boundary() -> None:
+    from eepythontools.collection_tools import (
+        ExceededMaxNestingDepth,
+        _mapping_contains_all_from_mapping,
+    )
+
+    ok, too_deep = _nested_mappings(9), _nested_mappings(10)
+    assert _mapping_contains_all_from_mapping(ok, ok, None)  # type: ignore[arg-type]
+    with pytest.raises(ExceededMaxNestingDepth):
+        _mapping_contains_all_from_mapping(too_deep, too_deep, None)  # type: ignore[arg-type]
+
+
+def test_iterable_helper_default_nesting_boundary() -> None:
+    from eepythontools.collection_tools import (
+        ExceededMaxNestingDepth,
+        _iterable_contains_all_from_iterable,
+    )
+
+    ok, too_deep = _nested_lists(9), _nested_lists(10)
+    assert _iterable_contains_all_from_iterable(ok, ok)  # type: ignore[arg-type]
+    with pytest.raises(ExceededMaxNestingDepth):
+        _iterable_contains_all_from_iterable(too_deep, too_deep)  # type: ignore[arg-type]
+
+
+def test_is_in_list_default_nesting_boundary() -> None:
+    from eepythontools.collection_tools import ExceededMaxNestingDepth, is_in_list
+
+    ok, too_deep = _nested_lists(8), _nested_lists(9)
+    assert is_in_list(ok, [ok])
+    with pytest.raises(ExceededMaxNestingDepth):
+        is_in_list(too_deep, [too_deep])
+
+
+def test_later_matches_count_unless_the_first_must_match(monkeypatch) -> None:
+    """The first equal item does not match, the second does: default is to go on."""
+    from eepythontools import collection_tools
+
+    def first_call_fails() -> object:
+        answers = iter([False, True, True, True])
+        return lambda *args, **kwargs: next(answers)
+
+    monkeypatch.setattr(collection_tools, "contains_all_from", first_call_fails())
+    assert collection_tools.is_in_list(1, [1, 1])
+    monkeypatch.setattr(collection_tools, "contains_all_from", first_call_fails())
+    assert not collection_tools.is_in_list(1, [1, 1], first_item_must_match=True)
+    monkeypatch.setattr(collection_tools, "contains_all_from", first_call_fails())
+    assert collection_tools._iterable_contains_all_from_iterable([1, 1], [1])
+
+
+def test_contains_all_from_does_not_require_the_first_item_to_match_by_default(
+    monkeypatch,
+) -> None:
+    from eepythontools import collection_tools
+
+    seen: list[object] = []
+
+    def spy(*args: object, **kwargs: object) -> bool:
+        seen.append(kwargs["first_item_must_match"])
+        return True
+
+    monkeypatch.setattr(collection_tools, "_iterable_contains_all_from_iterable", spy)
+    collection_tools.contains_all_from([1], [1])
+    collection_tools.contains_all_from([1], [1], first_item_must_match=True)
+    assert seen == [False, True]
