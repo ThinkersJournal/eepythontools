@@ -154,3 +154,11 @@ def test_the_repeater_thread_is_not_a_daemon() -> None:
         assert timers and not any(t.daemon for t in timers)
     finally:
         repeater.stop()
+
+
+def test_naive_start_fails_in_elapsed_and_remaining_too() -> None:
+    timeout = TimeOut(datetime(2000, 1, 1), datetime(2000, 1, 2), None)
+    with pytest.raises(TypeError):
+        timeout.time_elapsed()
+    with pytest.raises(TypeError):
+        timeout.time_remaining()

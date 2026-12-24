@@ -128,11 +128,11 @@ Import each name from its module. This block is run by the tests.
 Also worth knowing:
 
 - ``contains_all_from`` raises ``ExceededMaxNestingDepth`` at 10 levels (``max_nesting_depth``)
-  and ``ExceededMaxProcessingTime`` after 30 seconds.
+  and ``ExceededMaxProcessingTime`` after 30 seconds (``CONTAINS_ALL_FROM_TIMEOUT``); both
+  exceptions are in ``collection_tools``.
 - ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give date strings and
-  ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared.
-- Both exceptions are in ``collection_tools``; the 30 seconds is its
-  ``CONTAINS_ALL_FROM_TIMEOUT``.
+  ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and
+  ``time_remaining()``).
 - ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
 - A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
   ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
