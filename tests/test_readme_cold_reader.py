@@ -119,3 +119,38 @@ def test_naive_datetimes_fail_only_when_compared() -> None:
     timeout = TimeOut(datetime(2000, 1, 1), datetime(2000, 1, 2), None)
     with pytest.raises(TypeError):
         timeout.isexpired()
+
+
+def test_sets_are_subsets_bytes_are_whole_and_leaves_use_equality() -> None:
+    assert contains_all_from({1, 2, 3}, {1, 2}) and not contains_all_from({1}, {1, 2})
+    assert not contains_all_from(b"abc", b"ab") and contains_all_from(b"abc", b"abc")
+    assert contains_all_from(1, 1) and not contains_all_from(1, 2)
+    assert not contains_all_from({"a": 1}, {"b": 1}) and not contains_all_from(
+        {"a": 1}, {"a": 2}
+    )
+
+
+def test_timeout_inputs_and_negative_elapsed_before_the_start() -> None:
+    soon = datetime.now(UTC) + timedelta(days=1)
+    assert TimeOut(soon, None, timedelta(days=1)).time_elapsed() < timedelta(0)
+    with pytest.raises(TypeError):
+        TimeOut(None, None, 60)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        TimeOut("1 Jan 2000", "2 Jan 2000", None)
+
+
+def test_a_tuple_of_types_is_a_key_and_graph_nodes_are_unhashable() -> None:
+    assert call_based_on_type({(int, str): lambda v: "hit"}, "s") == "hit"
+    node = GraphNode(Graph())
+    with pytest.raises(TypeError):
+        hash(node)
+    assert not hasattr(Graph(), "nodes")
+
+
+def test_the_repeater_thread_is_not_a_daemon() -> None:
+    repeater = RunRepeatedly(0.05, lambda: None)
+    try:
+        timers = [t for t in threading.enumerate() if isinstance(t, threading.Timer)]
+        assert timers and not any(t.daemon for t in timers)
+    finally:
+        repeater.stop()

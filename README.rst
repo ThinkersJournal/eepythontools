@@ -163,6 +163,15 @@ Also worth knowing:
   first subscriber's thread keeps running but receives nothing more.
 - ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
   function.
+- ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
+  are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
+  and lists count together toward the nesting limit.
+- ``TimeOut`` dates must be ISO 8601 strings (``ValueError`` otherwise) or ``datetime`` values,
+  and a duration must be a ``timedelta`` (``TypeError`` otherwise). ``time_elapsed()`` is
+  negative before the start.
+- A key of ``call_based_on_type``'s mapping may be a tuple of types.
+- ``RunRepeatedly``'s timer thread is not a daemon: call ``stop()`` or the program will not exit.
+- A ``GraphNode`` is not hashable, and a ``Graph`` keeps no list of its nodes.
 - ``RunRepeatedly`` keeps going if the function raises. Calls can overlap if one outlasts the
   interval, and ``stop()`` does not wait for a call in progress.
 

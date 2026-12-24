@@ -12,3 +12,6 @@ Not run: a README trial on the text edited after this one (untrialled).
 ## Narrow check on the edited text (Haiku, edited sentences only; not a README trial)
 Found and fixed: eepy: list-of-mapping containment wording (now: mappings by containment, list items by equality; test), "give an end or a duration" vs "end wins" (comment amended), remove_from_iterable bullet (rewritten), naive datetimes (now stated; test). Left: "interval" unit (seconds, stated in the usage block). p2s: Poetry `optional = true` vs project tables (now scoped to files without `[project.optional-dependencies]`), "present" (now: the key is there, even empty; test), repeats (exact text, first keeps place; test), "markers" (now environment markers).
 The sentences edited after this check are untrialled.
+
+## Round 2 (fresh Sonnet, README only, 2026-12-24)
+Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers, and behaviour not worth a sentence (thread-safety of `Publisher`, builders other than text/HTML). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.
