@@ -23,6 +23,111 @@ Modules
 ``network_tools.tcp_pubsub`` does not work: its classes cannot be constructed and no network
 protocol is written.
 
+Install
+-------
+
+Python 3.12 or newer. From a clone of https://github.com/ciresnave/eepythontools:
+
+.. code:: console
+
+   $ pip install .
+
+Usage
+-----
+
+Import each name from its module. This block is run by the tests.
+
+.. code:: python
+
+   import threading
+   from collections import OrderedDict
+   from datetime import timedelta
+
+   from hypothesis import strategies
+
+   from eepythontools.collection_tools import contains_all_from
+   from eepythontools.date_time_tools import TimeOut
+   from eepythontools.finance_tools import is_valid_cusip
+   from eepythontools.function_tools import call_based_on_type
+   from eepythontools.graph_tools import Graph, GraphNode, GraphNodeDuplicationError
+   from eepythontools.hypothesis_tools import anything
+   from eepythontools.inheritable_object import InheritableObject
+   from eepythontools.iterable_tools import remove_from_iterable
+   from eepythontools.network_tools.generic_pubsub import Publisher
+   from eepythontools.process_tools import RunRepeatedly
+   from eepythontools.unicode_tools import compare_caseless, less_than_caseless
+
+   # Does the first value contain the second?
+   assert contains_all_from({"a": [1, 2], "b": 3}, {"a": [2]})
+   assert not contains_all_from([1], [1, 2])
+   assert not contains_all_from("abc", "ab")  # strings are compared whole
+   assert not contains_all_from([{"a": 1, "b": 2}], [{"a": 1}])  # list items must be equal
+
+   # start, end, duration: give an end or a duration. None as start means now.
+   timer = TimeOut(None, None, timedelta(minutes=5))
+   assert not timer.isexpired()
+   assert timer.time_elapsed() < timer.time_remaining()
+   assert TimeOut("2000-01-01T00:00:00+00:00", "2000-01-02T00:00:00+00:00", None).isexpired()
+
+   assert is_valid_cusip("037833100")  # 9 characters, check digit verified
+   assert not is_valid_cusip("037833101")
+
+   # The first key the value is an instance of wins; no match returns None.
+   handlers = OrderedDict([(bool, lambda v: "flag"), (int, lambda v: "number")])
+   assert call_based_on_type(handlers, True) == "flag"
+   assert call_based_on_type(handlers, "x") is None
+
+   # Edges are directed and belong to the node you add them to.
+   graph = Graph()
+   first, second = GraphNode(graph), GraphNode(graph)
+   first.add_graph_neighbor(second)
+   assert first.has_graph_neighbor(second) and not second.has_graph_neighbor(first)
+   try:
+       first.add_graph_neighbor(second)
+   except GraphNodeDuplicationError:
+       pass
+   first.remove_graph_neighbor(second)
+
+   # Also anytuple, anylist, anyiterable and anydict.
+   assert isinstance(anything(), strategies.SearchStrategy)
+
+   class Named(InheritableObject):
+       def __init__(self, *args, **kwargs):
+           super().__init__(*args, **kwargs)
+
+   Named(1, colour="red")
+
+   # A new list without any of the second argument's items, or None if nothing is left.
+   assert remove_from_iterable([1, 2, 1, 3], [1]) == [2, 3]
+   assert remove_from_iterable([1], [1]) is None
+
+   assert compare_caseless("Straße", "STRASSE")
+   assert less_than_caseless("apple", "Banana")
+
+   # Starts at once; the first call comes after `interval` seconds, on another thread.
+   called = threading.Event()
+   repeater = RunRepeatedly(0.01, called.set)
+   assert called.wait(5)
+   repeater.stop()  # start() begins again
+
+   # The subscriber function runs once, on its own thread, and gets a deque that the
+   # publisher appends to. It must do its own loop; here it only records the deque.
+   inbox = []
+   publisher = Publisher()
+   publisher.add_subscriber("news", "me", inbox.append, buffer_size=32)
+   publisher.publish("news", "hello")
+   publisher.remove_subscriber("news", "me")  # appends {"control": "shutdown"}
+   assert list(inbox[0]) == [{"data": "hello"}, {"control": "shutdown"}]
+
+Also worth knowing:
+
+- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` at 10 levels (``max_nesting_depth``)
+  and ``ExceededMaxProcessingTime`` after 30 seconds.
+- ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give date strings and
+  ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared.
+- A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
+  ``publish`` raises ``BufferError`` once a buffer is full.
+
 .. github-only
 
 Development
