@@ -26,7 +26,7 @@ protocol is written.
 Install
 -------
 
-Python 3.12 or newer. From a clone of https://github.com/ciresnave/eepythontools:
+Python 3.13 or newer. From a clone of https://github.com/ciresnave/eepythontools:
 
 .. code:: console
 
@@ -148,7 +148,7 @@ Also worth knowing:
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 

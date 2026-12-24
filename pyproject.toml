@@ -3,7 +3,7 @@ name = "eepythontools"
 version = "0.1.1"
 description = "A collection of small Python tools"
 readme = "README.rst"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
