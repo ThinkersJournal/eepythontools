@@ -2,7 +2,9 @@
 
 Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit c570008 (the `features` branch, 2026-12-25), Python 3.14.7, limit 60 s per mutant, baseline `pytest` passed first (116 tests): 945 listed, 740 killed, 205 survived, 0 timeouts, 0 without a test run. Survivors read from the results database by file and line.
 
-**185 of the 205 are the union operator in type annotations** (`X | None` in `collection_tools.py` 24, 67, 121; `date_time_tools.py` 15-17; `function_tools.py` 14; `iterable_tools.py` 8; `generic_pubsub.py` 22, 23, 47), replaced by another operator. Under Python 3.14 annotations are not evaluated, so the mutant never runs (reasoned from each mutated line being an annotation, not proven). The earlier full run on `floor-313` at 7531b84 (945 / 925 / 20 / 0, different interpreter and different tree) did not count these as survivors; the two runs are not like for like, and this one is the number for `features`.
+**185 of the 205 are the union operator in type annotations** (`X | None` in `collection_tools.py` 24, 67, 121; `date_time_tools.py` 15-17; `function_tools.py` 14; `iterable_tools.py` 8; `generic_pubsub.py` 22, 23, 47), replaced by another operator. Under Python 3.14 annotations are not evaluated, so the mutant never runs (each mutated line is an annotation; proven below by the 3.13 rerun). **Proof (2026-12-25):** the same tree (`17895a3`, `src` identical to `c570008`) under Python 3.13.15, where annotations are evaluated, baseline 116 passed: 945 listed, 925 killed, 20 survived, 0 timeouts. All 185 annotation mutants are killed there; 0 `BitOr` survivors remain, and the 20 survivors are the equivalents below. So the 185 are an interpreter effect, not missing tests.
+
+The earlier full run on `floor-313` at 7531b84 (945 / 925 / 20 / 0, different interpreter and different tree) did not count these as survivors; the two runs are not like for like, and this one is the number for `features`.
 
 The other 20 survivors are the same 20 as in the floor run, by file and line:
 
