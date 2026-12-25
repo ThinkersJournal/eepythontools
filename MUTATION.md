@@ -1,10 +1,12 @@
 # Mutation survivors
 
-Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit 7531b84 (2026-12-24), limit 60 s per mutant against a baseline suite time of 9.5 s (80 tests, measured at 5650be3, no mutation applied): 945 listed, 925 killed, 20 survived, 0 timeouts, 0 without a test run.
+Tool: cosmic-ray 8.9.0, one full run on all of `src/eepythontools` at commit c570008 (the `features` branch, 2026-12-25), Python 3.14.7, limit 60 s per mutant, baseline `pytest` passed first (116 tests): 945 listed, 740 killed, 205 survived, 0 timeouts, 0 without a test run. Survivors read from the results database by file and line.
 
-Earlier partial runs (every module but `collection_tools.py`, then `collection_tools.py` alone, then survivors only re-run after new tests) gave the same 925 and 20; the full run is the number to quote. The survivors are the same 20 as in those runs, listed by file and line.
+**185 of the 205 are the union operator in type annotations** (`X | None` in `collection_tools.py` 24, 67, 121; `date_time_tools.py` 15-17; `function_tools.py` 14; `iterable_tools.py` 8; `generic_pubsub.py` 22, 23, 47), replaced by another operator. Under Python 3.14 annotations are not evaluated, so the mutant never runs (reasoned from each mutated line being an annotation, not proven). The earlier full run on `floor-313` at 7531b84 (945 / 925 / 20 / 0, different interpreter and different tree) did not count these as survivors; the two runs are not like for like, and this one is the number for `features`.
 
-All 20 survivors are equivalent (reasoned, not proven):
+The other 20 survivors are the same 20 as in the floor run, by file and line:
+
+All 20 of those are equivalent (reasoned, not proven):
 
 | Class | Count | Mutants | Reason |
 |---|---|---|---|
