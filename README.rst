@@ -127,9 +127,10 @@ Import each name from its module. This block is run by the tests.
 
 Also worth knowing:
 
-- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` when nesting reaches 10 levels (the default of the
-  ``max_nesting_depth`` argument)
-  and ``ExceededMaxProcessingTime`` after 30 seconds (``CONTAINS_ALL_FROM_TIMEOUT``, a module constant); both
+- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` for nine or more nested containers (lists or
+  mappings, in any mix) at the default ``max_nesting_depth`` of 10, and compares eight: comparing the value at the
+  bottom takes a level too. It raises ``ExceededMaxProcessingTime`` after 30 seconds
+  (``CONTAINS_ALL_FROM_TIMEOUT``, a module constant); both
   exceptions are in ``collection_tools``.
 - ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give ``TimeOut`` date strings and
   ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and

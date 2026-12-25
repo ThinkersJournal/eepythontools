@@ -93,3 +93,20 @@ def test_a_depth_already_past_the_limit_raises() -> None:
 
 def test_equal_strings_built_separately_match() -> None:
     assert contains_all_from("".join(["ab", "cd"]), "".join(["a", "bcd"]))
+
+
+def test_the_default_nesting_limit_counts_lists_and_mappings_together() -> None:
+    """Eight containers compare and nine raise, whichever mix of lists and mappings."""
+
+    def mixed(levels: int) -> Any:
+        value: Any = 1
+        for level in range(levels):
+            value = {"a": value} if level % 2 else [value]
+        return value
+
+    assert contains_all_from(mixed(8), mixed(8))
+    with pytest.raises(ExceededMaxNestingDepth):
+        contains_all_from(mixed(9), mixed(9))
+    assert contains_all_from([{"a": nested(6)}], [{"a": nested(6)}])  # 8 containers
+    with pytest.raises(ExceededMaxNestingDepth):
+        contains_all_from([{"a": nested(7)}], [{"a": nested(7)}])  # 9 containers
