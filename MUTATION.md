@@ -27,3 +27,7 @@ All 20 of those are equivalent (reasoned, not proven):
 | unreachable | 0 | | |
 | needs-a-slow-test | 0 | | |
 | needs-network | 0 | | |
+
+## Rebase note (2026-12-26)
+
+The SHAs above are from before this branch was rebased onto main (\`aa45f22\`, the merged floor-313); they no longer exist on the branch. The counts at \`c570008\` (3.14.7: 945 listed, 740 killed, 205 survived; 3.13.15 at \`17895a3\`: 945 / 925 / 20 / 0) cover \`src/eepythontools\` as it is now: \`git diff af8fc4b 2a2e41c -- src\` is empty. Later commits: the floor's nesting test (\`tests/test_mutation_survivors.py\`, 17 lines), \`CLAIMS.md\` and docs; no \`src\`.
