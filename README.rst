@@ -23,12 +23,166 @@ Modules
 ``network_tools.tcp_pubsub`` does not work: its classes cannot be constructed and no network
 protocol is written.
 
+Install
+-------
+
+Python 3.13 or newer. From a clone of https://github.com/ThinkersJournal/eepythontools:
+
+.. code:: console
+
+   $ pip install .
+
+Usage
+-----
+
+Import each name from its module. This block is run by the tests.
+
+.. code:: python
+
+   import threading
+   from collections import OrderedDict
+   from datetime import timedelta
+
+   from hypothesis import strategies
+
+   from eepythontools.collection_tools import contains_all_from
+   from eepythontools.date_time_tools import TimeOut
+   from eepythontools.finance_tools import is_valid_cusip
+   from eepythontools.function_tools import call_based_on_type
+   from eepythontools.graph_tools import Graph, GraphNode, GraphNodeDuplicationError
+   from eepythontools.hypothesis_tools import anything
+   from eepythontools.inheritable_object import InheritableObject
+   from eepythontools.iterable_tools import remove_from_iterable
+   from eepythontools.network_tools.generic_pubsub import Publisher
+   from eepythontools.process_tools import RunRepeatedly
+   from eepythontools.unicode_tools import compare_caseless, less_than_caseless
+
+   # Does the first value contain the second?
+   assert contains_all_from({"a": [1, 2], "b": 3}, {"a": [2]})
+   assert not contains_all_from([1], [1, 2])
+   assert not contains_all_from("abc", "ab")  # strings are compared whole
+   assert not contains_all_from([{"a": 1, "b": 2}], [{"a": 1}])  # list items must be equal
+
+   # start, end, duration: give an end or a duration (the end wins if both). None as start means now.
+   timer = TimeOut(None, None, timedelta(minutes=5))
+   assert not timer.isexpired()
+   assert timer.time_elapsed() < timer.time_remaining()
+   assert TimeOut("2000-01-01T00:00:00+00:00", "2000-01-02T00:00:00+00:00", None).isexpired()
+
+   assert is_valid_cusip("037833100")  # 9 characters, check digit verified
+   assert not is_valid_cusip("037833101")
+
+   # The first key the value is an instance of wins; no match returns None.
+   handlers = OrderedDict([(bool, lambda v: "flag"), (int, lambda v: "number")])
+   assert call_based_on_type(handlers, True) == "flag"
+   assert call_based_on_type(handlers, "x") is None
+
+   # Edges are directed and belong to the node you add them to.
+   graph = Graph()
+   first, second = GraphNode(graph), GraphNode(graph)
+   first.add_graph_neighbor(second)
+   assert first.has_graph_neighbor(second) and not second.has_graph_neighbor(first)
+   try:
+       first.add_graph_neighbor(second)
+   except GraphNodeDuplicationError:
+       pass
+   first.remove_graph_neighbor(second)
+
+   # Also anytuple, anylist, anyiterable and anydict.
+   assert isinstance(anything(), strategies.SearchStrategy)
+
+   class Named(InheritableObject):
+       def __init__(self, *args, **kwargs):
+           super().__init__(*args, **kwargs)
+
+   Named(1, colour="red")
+
+   # A new list without any of the second argument's items, or None if nothing is left.
+   assert remove_from_iterable([1, 2, 1, 3], [1]) == [2, 3]
+   assert remove_from_iterable([1], [1]) is None
+
+   assert compare_caseless("Straße", "STRASSE")
+   assert less_than_caseless("apple", "Banana")
+
+   # Starts at once; the first call comes after `interval` seconds, on another thread.
+   called = threading.Event()
+   repeater = RunRepeatedly(0.01, called.set)
+   assert called.wait(5)
+   repeater.stop()  # start() begins again
+
+   # The subscriber function runs once, on its own thread, and gets a deque that the
+   # publisher appends to. It must do its own loop; here it only records the deque.
+   inbox, started = [], threading.Event()
+
+   def subscriber(buffer):
+       inbox.append(buffer)
+       started.set()
+
+   publisher = Publisher()
+   publisher.add_subscriber("news", "me", subscriber, buffer_size=32)
+   assert started.wait(5)
+   publisher.publish("news", "hello")
+   publisher.remove_subscriber("news", "me")  # appends {"control": "shutdown"}
+   assert list(inbox[0]) == [{"data": "hello"}, {"control": "shutdown"}]
+
+Also worth knowing:
+
+- ``contains_all_from`` raises ``ExceededMaxNestingDepth`` for nine or more nested containers (lists or
+  mappings, in any mix) at the default ``max_nesting_depth`` of 10, and compares eight: comparing the value at the
+  bottom takes a level too. It raises ``ExceededMaxProcessingTime`` after 30 seconds
+  (``CONTAINS_ALL_FROM_TIMEOUT``, a module constant); both
+  exceptions are in ``collection_tools``.
+- ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give ``TimeOut`` date strings and
+  ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and
+  ``time_remaining()``).
+- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
+- A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
+  ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
+  for the subscriber's thread.
+- A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
+  the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
+  subscriber.
+- ``contains_all_from`` matches mappings by containment, but a list item only by equality: a mapping
+  or list inside a list must be equal, so ``[{"a": [1, 2]}]`` does not contain ``[{"a": [2]}]``.
+  It ignores the order of list items but counts repeats: ``[1, 2, 3]``
+  contains ``[3, 1]``, and ``[1]`` does not contain ``[1, 1]``.
+- If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
+  negative, and a start in the future does not change it (it is the time to the end). Naive
+  date strings and datetimes are accepted by the constructor and fail with ``TypeError`` when first compared (``isexpired()``, ``time_elapsed()``, ``time_remaining()``);
+  ``Z`` counts as UTC.
+- ``is_valid_cusip`` accepts lower case and raises ``TypeError`` for anything but a string.
+- ``remove_from_iterable(items, unwanted)`` drops every item that equals (``==``) one of
+  ``unwanted``, keeps the order, and returns a new list for any iterable ``items``, or ``None``
+  if nothing is left (also for empty ``items``).
+- ``compare_caseless`` and its relatives (``less_than_caseless``, ``greater_than_caseless``
+  and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
+  but ``"e"`` does not equal ``"\u00e9"``.
+- ``call_based_on_type`` takes any mapping and passes extra arguments on to the function.
+- A node may be its own neighbour, and ``remove_graph_neighbor`` on a non-neighbour raises
+  ``GraphNeighborDoesNotExistError``.
+- ``publish`` to a topic nobody subscribed to does nothing. ``remove_subscriber`` raises
+  ``KeyError`` for an unknown topic or name. Adding a name twice replaces its buffer: the
+  first subscriber's thread keeps running but receives nothing more.
+- ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
+  function.
+- ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
+  are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
+  and lists count together toward the nesting limit.
+- ``TimeOut`` dates must be ISO 8601 strings (``ValueError`` otherwise) or ``datetime`` values,
+  and a duration must be a ``timedelta`` (``TypeError`` otherwise). ``time_elapsed()`` is
+  negative before the start.
+- A key of ``call_based_on_type``'s mapping may be a tuple of types.
+- ``RunRepeatedly``'s timer thread is not a daemon: call ``stop()`` or the program will not exit.
+- A ``GraphNode`` is not hashable, and a ``Graph`` keeps no list of its nodes.
+- ``RunRepeatedly`` keeps going if the function raises. Calls can overlap if one outlasts the
+  interval, and ``stop()`` does not wait for a call in progress.
+
 .. github-only
 
 Development
 -----------
 
-Python 3.12 or newer and `uv <https://docs.astral.sh/uv/>`_:
+Python 3.13 or newer and `uv <https://docs.astral.sh/uv/>`_:
 
 .. code:: console
 

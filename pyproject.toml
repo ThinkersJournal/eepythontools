@@ -1,23 +1,22 @@
 [project]
 name = "eepythontools"
-version = "0.1.0"
+version = "0.2.0"
 description = "A collection of small Python tools"
 readme = "README.rst"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE.rst"]
 authors = [{ name = "Eric Evans", email = "ciresnave@yahoo.com" }]
 dependencies = [
-    "fastapi>=0.168.4",
     "hypothesis>=6.177.3",
     "pydantic>=2.14.4",
     "python-dateutil>=2.9.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/ciresnave/eepythontools"
-Source = "https://github.com/ciresnave/eepythontools"
-Issues = "https://github.com/ciresnave/eepythontools/issues"
+Homepage = "https://github.com/ThinkersJournal/eepythontools"
+Source = "https://github.com/ThinkersJournal/eepythontools"
+Issues = "https://github.com/ThinkersJournal/eepythontools/issues"
 
 [build-system]
 requires = ["hatchling>=1.33.0"]
@@ -37,6 +36,7 @@ testpaths = ["tests"]
 
 [tool.mypy]
 files = ["src"]
+strict = true
 
 [tool.ruff]
 line-length = 95

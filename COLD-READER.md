@@ -1,0 +1,26 @@
+# Cold-reader trial (README only), 2026-12-24
+
+Reader: fresh Sonnet subagent, README pasted, no tools. (A Haiku reading of the same text was also taken; it is **not** a cold trial, and its guesses were a subset.) 25 guesses, 7 tensions.
+
+Fixed in README, each pinned by a test in `tests/test_readme_cold_reader.py` (checked against the code first; guess numbers are the reader's):
+- 7/12: list order ignored, repeats counted; TimeOut end beats duration; 14: `time_remaining()` negative after expiry; 13/16: naive strings fail at `isexpired()`, `Z` is UTC; future start unchanged.
+- 17: CUSIP takes lower case, TypeError for non-str. 22: remove_from_iterable removes all, returns list, None when empty. 23: caseless = casefold + NFD (not accent stripping); relations list. 3/4: call_based_on_type takes any mapping, forwards args. 19/20: self-loop allowed; removing a stranger raises `GraphNeighborDoesNotExistError`. 25: publish with no subscribers is a no-op, unknown remove raises KeyError, duplicate name replaces the buffer. 24: RunRepeatedly passes args.
+
+Left, with reasons: 2 and 1 (import path) are answered by the usage block; 10 (nesting depth boundary) and 11 (timeout monkeypatch) are in the README and `tests/test_survivors_round5.py`; 21 (hypothesis NaN) and 18 (Graph listing nodes: no traversal API exists) are limits, not claims; "SyntaxError for bad arguments" is already stated; `tcp_pubsub` import is stated as non-working.
+Not run: a README trial on the text edited after this one (untrialled).
+
+## Narrow check on the edited text (Haiku, edited sentences only; not a README trial)
+Found and fixed: eepy: list-of-mapping containment wording (now: mappings by containment, list items by equality; test), "give an end or a duration" vs "end wins" (comment amended), remove_from_iterable bullet (rewritten), naive datetimes (now stated; test). Left: "interval" unit (seconds, stated in the usage block). p2s: Poetry `optional = true` vs project tables (now scoped to files without `[project.optional-dependencies]`), "present" (now: the key is there, even empty; test), repeats (exact text, first keeps place; test), "markers" (now environment markers).
+The sentences edited after this check are untrialled.
+
+## Round 2 (fresh Sonnet, README only, 2026-12-24)
+Reader guesses were checked against the code; the answerable ones are now README sentences, each with a test that fails when the behaviour is changed by hand. Left: guesses the README already answers, and behaviour not worth a sentence (thread-safety of `Publisher`, builders other than text/HTML). A round 3 is needed to confirm no answerable guess remains; the text edited after round 2 is untrialled.
+
+## Round 3 (fresh Sonnet, README-only file, 2026-12-24; the reader opened a README-only copy with Read, not pasted text)
+Again ~22-25 guesses each (the reader fills its cap). Fixed: contradictions the reader named (pypilib `summary()` wording; eepythontools exception bullet and TimeOut `TypeError` points; p2s "stops at that file" and `dynamic`); eeclouds passed-file name, order, empty file, safe YAML, Windows without `LOCALAPPDATA`; rush redirects. Left: guesses the README already answers, vendor-side questions (rush), and unimplemented commands (eeclouds). Not converged to "none": the cap of 25 means a reader never reports none while any marginal guess exists. The text edited after round 3 is untrialled.
+
+## Stop rule and round counts (agreed with pm-ants 2026-12-24)
+Stop when a round yields 0 new hard contradictions and every remaining guess is README-answered, vendor-side or unimplemented. Guesses per round (cap 25 per reader, round 1 reader capped differently): round 1 = 25, round 2 = 25, round 3 = 25. Text edited after round 3 gets a narrow Haiku check (labelled narrow), not a round 4.
+
+## Narrow check after round 3 (Haiku, edited sentences only; not a README round)
+Found and fixed in the README: ambiguous wording only (rush "your key" and how `retries` counts tries; eeclouds a null-only file (now stated, test added, RED on a hand break) and "any other system"; eepythontools naive-input failure points and the nesting-depth wording; pypilib which methods are excluded; p2s "that file" and Poetry's table named). The sentences changed by these fixes are untrialled.
