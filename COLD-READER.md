@@ -24,3 +24,7 @@ Stop when a round yields 0 new hard contradictions and every remaining guess is 
 
 ## Narrow check after round 3 (Haiku, edited sentences only; not a README round)
 Found and fixed in the README: ambiguous wording only (rush "your key" and how `retries` counts tries; eeclouds a null-only file (now stated, test added, RED on a hand break) and "any other system"; eepythontools naive-input failure points and the nesting-depth wording; pypilib which methods are excluded; p2s "that file" and Poetry's table named). The sentences changed by these fixes are untrialled.
+
+## Round 4 (fresh Sonnet, README-only copy, 2026-12-27, at the `features` README)
+Guesses 25 (the reader's cap), each checked against the code by a second Sonnet pass (read-only) and my own reading of the fixes. Kinds: A = README already answers, B = README silent and the code has a definite answer, C = implementation detail or vendor-side, D = README contradicts itself or the code. **A=9 B=14 C=2 D=0.** README unchanged by this round (hard contradictions D=0). B left, all undocumented signatures or defaults: contains_all_from parameters and set-vs-list handling, TimeOut parameter names, call_based_on_type argument order, Graph extras, hypothesis strategies, Publisher signature and buffer wording, ISO subset.
+Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged" for the B gaps; no round 5 run. The two passes shared a method (both Sonnet), so agreement between them is not independent evidence.
