@@ -81,4 +81,4 @@ The 4 incompetent are the `==` on line 29 of `compare_caseless` replaced by `!=`
 | `==` to `>` (`core/ReplaceComparisonOperator_Eq_Gt`) | `1 failed, 7 passed` |
 | `==` to `<` (`core/ReplaceComparisonOperator_Eq_Lt`) | `1 failed, 7 passed` |
 
-The failing test name was not captured (`-x`, summary line only). So no survivor in either module; the earlier full run's survivor list named neither module either.
+Rerun without `-x` on a clean `main` tree (`git diff` empty after restoring): for each of the four, the same three tests fail (`3 failed, 57 passed`): `tests/test_other_tools.py::test_compare_caseless`, `tests/test_survivors_round5.py::test_caseless_comparisons_agree_with_ordinary_ones` and `tests/test_readme_cold_reader.py::test_caseless_normalises_but_does_not_strip_accents`. So no survivor in either module; the earlier full run's survivor list named neither module either.
