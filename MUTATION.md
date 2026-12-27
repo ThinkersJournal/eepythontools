@@ -62,3 +62,14 @@ Total 945. A file with 0 has no mutation site (only imports, docstrings, `pass`,
 (src/eepythontools/inheritable_object.py, 0)
 control: (src/eepythontools/hypothesis_tools.py, 148)
 ```
+
+## `hypothesis_tools.py` and `unicode_tools.py` alone (2026-12-27)
+
+cosmic-ray 8.9.0, Python 3.13.15, one run per module on `main` at `aa45f22` (before the features merge), 60 s limit, tests `tests/test_hypothesis_tools.py`, `tests/test_other_tools.py`, `tests/test_survivors_round5.py` and `tests/test_readme_cold_reader.py` (`pytest -x -q`).
+
+| module | listed | killed | survived | incompetent |
+| --- | --- | --- | --- | --- |
+| `hypothesis_tools.py` | 148 | 148 | 0 | 0 |
+| `unicode_tools.py` | 35 | 31 | 0 | 4 |
+
+The 4 incompetent are the `==` on line 29 of `compare_caseless` replaced by `!=`, `is`, `>` and `<`: the tests failed, but cosmic-ray could not decode the failure output as UTF-8 (the Windows console wrote `ss` as byte 0xdf), so it recorded INCOMPETENT, not KILLED. I applied each of the four by hand and ran the same tests: each failed (`1 failed, 7 passed` with `-x`). So no survivor in either module; the earlier full run's survivor list named neither module either.
