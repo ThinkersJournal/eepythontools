@@ -38,3 +38,6 @@ Not converged: each round still finds new B gaps and, in two repos, a wrong READ
 
 ### Round 6 (fresh Sonnet readers, README-only copy, then a Sonnet code check; not independent), 2026-12-27
 Round 6 (39 guesses; A/B/C/D 23/9/6/1). A = README already answers it or not a real doubt; B = README silent on behaviour a user needs; C = taste or not checkable; D = README sentence wrong against the code. D: `is_valid_cusip` was said to raise TypeError for anything but a string (a wrong-length or bad-character string returns False); the duration is ignored, not checked, when an end is given. B fixed: generators used up, empty/non-iterable operands, non-daemon subscriber thread, naive expiration read against local `now()`, `RunRepeatedly` interval/start/stop, `unwanted` any iterable, caseless functions return bool. Each B/D has a test, red by hand. Round 7 not yet run.
+
+### Round 7 (fresh Sonnet readers on the round-6 README, then a Sonnet code check; not independent), 2026-12-27
+Round 7 (25 guesses; A/B/C/D 12/12/0/0). The B items are not yet fixed: the count of B did not fall, so this is not converged; whether to run another round is for pm-ants. The two passes shared a method (both Sonnet).
