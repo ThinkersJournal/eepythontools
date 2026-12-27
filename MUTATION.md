@@ -72,4 +72,13 @@ cosmic-ray 8.9.0, Python 3.13.15, one run per module on `main` at `aa45f22` (bef
 | `hypothesis_tools.py` | 148 | 148 | 0 | 0 |
 | `unicode_tools.py` | 35 | 31 | 0 | 4 |
 
-The 4 incompetent are the `==` on line 29 of `compare_caseless` replaced by `!=`, `is`, `>` and `<`: the tests failed, but cosmic-ray could not decode the failure output as UTF-8 (the Windows console wrote `ss` as byte 0xdf), so it recorded INCOMPETENT, not KILLED. I applied each of the four by hand and ran the same tests: each failed (`1 failed, 7 passed` with `-x`). So no survivor in either module; the earlier full run's survivor list named neither module either.
+The 4 incompetent are the `==` on line 29 of `compare_caseless` replaced by `!=`, `is`, `>` and `<`: the tests failed, but cosmic-ray could not decode the failure output as UTF-8 (the Windows console wrote `ss` as byte 0xdf), so it recorded INCOMPETENT, not KILLED. I applied each of the four by hand and ran the same tests: each failed (`1 failed, 7 passed` with `-x`). The four hand-applied mutants, each run with the four test files above, each red:
+
+| mutant (`compare_caseless`, line 29, column 35) | result |
+| --- | --- |
+| `==` to `!=` (`core/ReplaceComparisonOperator_Eq_NotEq`) | `1 failed, 7 passed` |
+| `==` to `is` (`core/ReplaceComparisonOperator_Eq_Is`) | `1 failed, 7 passed` |
+| `==` to `>` (`core/ReplaceComparisonOperator_Eq_Gt`) | `1 failed, 7 passed` |
+| `==` to `<` (`core/ReplaceComparisonOperator_Eq_Lt`) | `1 failed, 7 passed` |
+
+The failing test name was not captured (`-x`, summary line only). So no survivor in either module; the earlier full run's survivor list named neither module either.
