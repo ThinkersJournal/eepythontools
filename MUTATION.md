@@ -31,3 +31,23 @@ All 20 of those are equivalent (reasoned, not proven):
 ## Rebase note (2026-12-26)
 
 The SHAs above are from before this branch was rebased onto main (\`aa45f22\`, the merged floor-313); they no longer exist on the branch. The counts at \`c570008\` (3.14.7: 945 listed, 740 killed, 205 survived; 3.13.15 at \`17895a3\`: 945 / 925 / 20 / 0) cover \`src/eepythontools\` as it is now: \`git diff af8fc4b 2a2e41c -- src\` is empty. Later commits: the floor's nesting test (\`tests/test_mutation_survivors.py\`, 17 lines), \`CLAIMS.md\` and docs; no \`src\`.
+
+## Mutants listed per module (read 2026-12-27 from `cosmic-ray init` on `src/eepythontools` at the `features` tree, before this commit; session database, not the earlier runs' reports, which were not kept)
+
+Total 945. A file with 0 has no mutation site (only imports, docstrings, `pass`, or calls), so it is listed and has nothing to mutate; it is not skipped.
+
+| file | mutants listed |
+| --- | --- |
+| `src/eepythontools/__init__.py` | 0 |
+| `src/eepythontools/collection_tools.py` | 282 |
+| `src/eepythontools/date_time_tools.py` | 136 |
+| `src/eepythontools/finance_tools.py` | 149 |
+| `src/eepythontools/function_tools.py` | 15 |
+| `src/eepythontools/graph_tools.py` | 73 |
+| `src/eepythontools/hypothesis_tools.py` | 148 |
+| `src/eepythontools/inheritable_object.py` | 0 |
+| `src/eepythontools/iterable_tools.py` | 12 |
+| `src/eepythontools/network_tools/__init__.py` | 0 |
+| `src/eepythontools/network_tools/generic_pubsub.py` | 81 |
+| `src/eepythontools/process_tools.py` | 14 |
+| `src/eepythontools/unicode_tools.py` | 35 |

@@ -132,13 +132,20 @@ Also worth knowing:
 - ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give ``TimeOut`` date strings and
   ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and
   ``time_remaining()``).
-- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
+- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``; ``time_elapsed()`` keeps
+  growing after expiry and is not capped at the duration.
+- ``TimeOut``'s three arguments are required and named ``start_time``, ``end_time`` and
+  ``time_out``, and ``isexpired()`` looks only at the end.
 - A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
   ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
   for the subscriber's thread.
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
-  subscriber.
+  subscriber; that is the publish that brings it to ``buffer_size`` items, before anything is
+  dropped, and every later publish raises again while the buffer stays full.
+- ``add_subscriber``'s ``buffer_size`` defaults to 32 and the subscriber function's return value is
+  ignored; ``publish(name, data, expiration=None)`` delivers nothing once a naive ``datetime``
+  ``expiration`` has passed.
 - ``first_item_must_match`` is accepted and has no effect: list items match only by equality, so
   the first matching item and any matching item give the same answer.
 - ``contains_all_from`` matches mappings by containment, but a list item only by equality: a mapping
@@ -157,19 +164,39 @@ Also worth knowing:
   and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
   but ``"e"`` does not equal ``"\u00e9"``.
 - ``call_based_on_type`` takes any mapping and passes extra arguments on to the function.
+  The function is called as ``function(variable, *args, **kwargs)``, and keys are tried in the
+  mapping's own order (insertion order for a plain ``dict``).
 - A node may be its own neighbour, and ``remove_graph_neighbor`` on a non-neighbour raises
   ``GraphNeighborDoesNotExistError``.
+- A ``GraphNode`` has a ``node_id`` (1, 2, ... in the order its ``Graph`` creates them), an ``edge`` list of
+  ``GraphConnection`` objects whose ``graph_neighbor`` is the node, and ``get_neighbors_with_attribute``;
+  ``Graph(nodes_need_permission_to_add=True)`` and ``nodes_need_permission_to_remove`` let a neighbour's
+  ``request_to_add_graph_neighbor`` or ``request_to_remove_graph_neighbor`` refuse with
+  ``GraphNodePermissionDeniedError``. There is no traversal.
+- ``has_graph_neighbor`` compares by identity (``is``), not ``==``, and ``Graph(graph_duplication_allowed=True)``
+  makes ``add_graph_neighbor`` append duplicates instead of raising.
+- The graph exceptions (``GraphError`` and its subclasses ``GraphNodeDuplicationError``,
+  ``GraphNeighborDoesNotExistError`` and ``GraphNodePermissionDeniedError``) are in ``graph_tools``.
 - ``publish`` to a topic nobody subscribed to does nothing. ``remove_subscriber`` raises
   ``KeyError`` for an unknown topic or name. Adding a name twice replaces its buffer: the
   first subscriber's thread keeps running but receives nothing more.
+- ``anytuple()`` always makes a one-item tuple, none of the strategies takes arguments, and
+  ``anything()`` itself never produces a tuple.
+- ``InheritableObject`` discards the arguments it is given and stores nothing.
 - ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
   function.
 - ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
   are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
   and lists count together toward the nesting limit.
+- Any two iterables other than ``str`` and ``bytes`` are compared by their items whatever their types, so
+  ``{1, 2, 3}`` contains ``[1, 2]`` and a mapping against a list compares the mapping's keys.
+- The signature is ``contains_all_from(x_operand, y_operand, first_item_must_match=False,
+  max_nesting_depth=10)``; the two further parameters that start with an underscore are internal.
+- ``max_nesting_depth`` is an ordinary argument, positional or keyword, set per call.
 - ``TimeOut`` dates must be ISO 8601 strings (``ValueError`` otherwise) or ``datetime`` values,
   and a duration must be a ``timedelta`` (``TypeError`` otherwise). ``time_elapsed()`` is
-  negative before the start.
+  negative before the start. A date-only string such as ``"2000-01-01"`` is accepted but naive, so it
+  raises ``TypeError`` when compared.
 - A key of ``call_based_on_type``'s mapping may be a tuple of types.
 - ``RunRepeatedly``'s timer thread is not a daemon: call ``stop()`` or the program will not exit.
 - A ``GraphNode`` is not hashable, and a ``Graph`` keeps no list of its nodes.
