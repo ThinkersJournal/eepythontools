@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (the number is allocated at gate time)
+## 0.3.0 - 2026-12-27 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** `network_tools.tcp_pubsub` is removed (its classes could not be constructed).
 - `first_item_must_match` is documented as accepted and without effect.
