@@ -141,14 +141,15 @@ Also worth knowing:
   ``time_elapsed()`` and ``time_remaining()`` measure against the real clock at each call.
 - A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
   ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
-  for the subscriber's thread.
+  for the subscriber's thread. That thread is not a daemon: the subscriber function must return when it
+  sees ``{"control": "shutdown"}`` (the only control value), or the program will not exit.
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
   subscriber; that is the publish that brings it to ``buffer_size`` items, before anything is
   dropped, and every later publish raises again while the buffer stays full.
 - ``add_subscriber``'s ``buffer_size`` defaults to 32 and the subscriber function's return value is
   ignored; ``publish(name, data, expiration=None)`` delivers nothing once a naive ``datetime``
-  ``expiration`` has passed, and returns without raising ``BufferError``. An aware ``expiration`` raises
+  ``expiration`` has passed by the local clock (``datetime.now()``), and returns without raising ``BufferError``. An aware ``expiration`` raises
   ``TypeError``, but only if the topic has at least one subscriber.
 - ``first_item_must_match`` is accepted and has no effect: list items match only by equality, so
   the first matching item and any matching item give the same answer.
@@ -158,16 +159,17 @@ Also worth knowing:
   second and that each item of the second equals some item of the first, without using an item up:
   ``[1, 2, 3]`` contains ``[3, 1]`` and ``[1, 2]`` contains ``[1, 1]``, and ``[1]`` does not
   contain ``[1, 1]`` (too short).
-- If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
+- If ``TimeOut`` gets an end and a duration, the end wins and the duration is ignored, even if it is not a ``timedelta``. After expiry ``time_remaining()`` is
   negative, and a start in the future does not change it (it is the time to the end). Naive
   date strings and datetimes are accepted by the constructor and fail with ``TypeError`` when first compared (``isexpired()``, ``time_elapsed()``, ``time_remaining()``);
   ``Z`` counts as UTC.
-- ``is_valid_cusip`` accepts lower case and raises ``TypeError`` for anything but a string.
+- ``is_valid_cusip`` accepts lower case and returns ``False`` for a string of the wrong length or with an
+  invalid character. It expects a ``str``: an ``int``, ``float``, ``None`` or ``bytes`` raises ``TypeError``.
 - ``remove_from_iterable(items, unwanted)`` drops every item that equals (``==``) one of
-  ``unwanted``, keeps the order, and returns a new list for any iterable ``items``, or ``None``
+  ``unwanted`` (any iterable), keeps the order, and returns a new list for any iterable ``items``, or ``None``
   if nothing is left (also for empty ``items``).
 - ``compare_caseless`` and its relatives (``less_than_caseless``, ``greater_than_caseless``
-  and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
+  and the ``_or_equal`` pair) return a ``bool``, casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
   but ``"e"`` does not equal ``"\u00e9"``.
 - ``call_based_on_type`` takes any mapping and passes extra arguments on to the function.
   The function is called as ``function(variable, *args, **kwargs)``, and keys are tried in the
@@ -200,17 +202,21 @@ Also worth knowing:
   ``anything()`` itself never produces a tuple.
 - ``InheritableObject`` discards the arguments it is given and stores nothing.
 - ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
-  function.
+  function. ``interval`` is in seconds, measured from the start of one call to the start of the next;
+  ``start()`` takes no arguments, and ``stop()`` on a stopped timer does nothing.
 - ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
   are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
   and lists count together toward the nesting limit.
 - Any two iterables other than ``str`` and ``bytes`` are compared by their items whatever their types, so
   ``{1, 2, 3}`` contains ``[1, 2]`` and a mapping against a list compares the mapping's keys.
+  Both operands are turned into lists first, so a generator passed in is used up. Any such iterable
+  contains an empty one, an empty first operand contains only an empty second, and two values that
+  are not iterables are compared with ``==``.
 - The signature is ``contains_all_from(x_operand, y_operand, first_item_must_match=False,
   max_nesting_depth=10)``; the two further parameters that start with an underscore are internal.
 - ``max_nesting_depth`` is an ordinary argument, positional or keyword, set per call.
 - ``TimeOut`` dates must be ISO 8601 strings (``ValueError`` otherwise) or ``datetime`` values,
-  and a duration must be a ``timedelta`` (``TypeError`` otherwise). ``time_elapsed()`` is
+  and a duration must be a ``timedelta`` (``TypeError`` otherwise, unless an end is given too: then it is not checked). ``time_elapsed()`` is
   negative before the start. A date-only string such as ``"2000-01-01"`` is accepted but naive, so it
   raises ``TypeError`` when compared.
 - A key of ``call_based_on_type``'s mapping may be a tuple of types.

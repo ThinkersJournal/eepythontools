@@ -15,7 +15,8 @@ def is_valid_cusip(cusip: str) -> bool:
 
     :param cusip: CUSIP to check.
     :type cusip: str
-    :raises TypeError: If cusip is not a str.
+    :raises TypeError: If cusip is an int, float, None or bytes (other types may
+        raise other errors).
     :return: Whether cusip is a valid CUSIP.
     :rtype: bool
     """
