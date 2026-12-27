@@ -51,3 +51,14 @@ Total 945. A file with 0 has no mutation site (only imports, docstrings, `pass`,
 | `src/eepythontools/network_tools/generic_pubsub.py` | 81 |
 | `src/eepythontools/process_tools.py` | 14 |
 | `src/eepythontools/unicode_tools.py` | 35 |
+
+### The files with 0 mutants, with a control in the same command (2026-12-27 06:57Z)
+
+`cosmic-ray init` on `src/eepythontools` (timeout 60, `pytest -x -q`), then the count of `mutation_specs` rows per module path; the control module lists more than 0 in the same query. The earlier runs' own result databases were not kept, so this reads the listing, not those runs' reports.
+
+```
+(src/eepythontools/__init__.py, 0)
+(src/eepythontools/network_tools/__init__.py, 0)
+(src/eepythontools/inheritable_object.py, 0)
+control: (src/eepythontools/hypothesis_tools.py, 148)
+```
