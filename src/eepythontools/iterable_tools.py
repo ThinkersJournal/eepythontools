@@ -13,8 +13,8 @@ def remove_from_iterable(
     :type the_iterable: Iterable[Any]
     :param items_to_remove: Iterable containing items to be removed.
     :type items_to_remove: Iterable[Any]
-    :return: Iterable containing all remaining items or None if no items left.
-    :rtype: Union[Iterable[Any], None]
+    :return: A list of all remaining items or None if no items left.
+    :rtype: Union[list[Any], None]
     """
     unwanted = list(items_to_remove)
     return [item for item in the_iterable if item not in unwanted] or None

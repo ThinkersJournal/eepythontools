@@ -35,7 +35,12 @@ def anydict(draw: Callable[[Any], Any]) -> Any:
 
 @st.composite
 def anything(draw: Callable[[Any], Any]) -> Any:
-    """Hypothesis strategy that returns anything."""
+    """
+    Hypothesis strategy that returns a wide range of values.
+
+    Draws None, bool, str, int, float, date/time types, timedelta, bytes, list,
+    iterator or dict with str keys.  Never a tuple, set, complex or object.
+    """
     return draw(
         st.none()
         | st.booleans()

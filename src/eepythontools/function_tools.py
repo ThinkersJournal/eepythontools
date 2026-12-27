@@ -21,7 +21,8 @@ def call_based_on_type[T](
     that is stored as a value under that key and passes all arguments except the
     type_to_func_mapping to that Callable.
 
-    Note: type_to_func_mapping is an OrderedDict and is searched sequentially
+    Note: type_to_func_mapping is an OrderedDict (any mapping works) and is searched
+    sequentially
     which means it is possible to register specific types first and more general
     types or even protocols later to handle any needs.
 
@@ -29,7 +30,9 @@ def call_based_on_type[T](
     :type type_to_func_mapping: OrderedDict[type, Callable[..., Optional[Any]]]
     :param variable: The argument whose type determines which Callable is called.
     :type variable: Any
-    :return: The return value from the Callable.
+    :param args: Extra positional arguments passed on to the Callable.
+    :param kwargs: Extra keyword arguments passed on to the Callable.
+    :return: The return value from the Callable, or None if no key matches.
     :rtype: Any
     """
     for current_type, value in type_to_func_mapping.items():

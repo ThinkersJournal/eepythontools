@@ -124,14 +124,22 @@ def is_in_list(
     """
     is_in_list Checks to see if the_item is in the_list.
 
+    The_item is in the_list if it equals (==) an element of the_list and
+    contains_all_from(the_item, that element) is true.
+
     :param the_item: Item to look for.
     :type the_item: Any
     :param the_list: List to search in.
     :type the_list: List[Any]
-    :param first_item_must_match: Check values of additional matches?
+    :param first_item_must_match: If True, only the first element equal to
+        the_item is tried; later equal elements are not checked.  Defaults to False.
     :type first_item_must_match: bool, optional
     :param max_nesting_depth: Max depth of nesting, defaults to 10.
     :type max_nesting_depth: int, optional
+    :param _start_time: Internal; time the comparison started.
+    :param _recursion_depth: Internal; nesting depth already compared.
+    :raises ExceededMaxProcessingTime: Propagated from contains_all_from.
+    :raises ExceededMaxNestingDepth: Propagated from contains_all_from.
     :return: Whether the_list contains the_item.
     :rtype: bool
     """
@@ -176,13 +184,18 @@ def contains_all_from[UnknownType](
     _start_time: datetime | None = None,
     _recursion_depth: int = 0,
 ) -> bool:
-    """_internal_contains_all_from recursively ensures all values in x are in y.
+    """contains_all_from recursively checks that x_operand contains all of y_operand.
 
-    :param x_operand: The prospective subset.
+    Mappings need a superset of keys with containing values; other iterables
+    must contain a match for every item of y_operand.  Strings and bytes are
+    compared whole, NaN matches only NaN, and anything else uses ==.
+
+    :param x_operand: The superset.
     :type x_operand: T
-    :param y_operand: The variable x is a subset of.
+    :param y_operand: The prospective subset, contained in x_operand.
     :type y_operand: T
-    :param first_item_must_match: If first key must match value, defaults to False.
+    :param first_item_must_match: Passed on to is_in_list when matching iterable
+        items; defaults to False.
     :type first_item_must_match: bool, optional
     :param max_nesting_depth: Max depth of nesting, defaults to 10.
     :type max_nesting_depth: int, optional

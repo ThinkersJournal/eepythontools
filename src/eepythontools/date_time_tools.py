@@ -22,9 +22,12 @@ class TimeOut:
         A TimeOut object starts timing at the start_time and counts until either
         end_time is reached or the time specified in time_out has passed.  One
         of either end_time or time_out must be provided.  If start_time is None
-        or unspecified, start_time is now.  Both start_time and end_time can be
+        passed explicitly, start_time is now.  Both start_time and end_time can be
         specified either as a datetime object or as a string containing an
         ISO-8601 date/time.
+
+        If both end_time and time_out are given, end_time is used.  Naive
+        datetimes are accepted here but raise TypeError when later compared.
 
         Note: Support for fractional components other than seconds is part of
         the ISO-8601 standard, but is not currently implemented.
@@ -35,6 +38,8 @@ class TimeOut:
         :type end_time: Optional[Union[datetime, str, None]]
         :param time_out: The datetime.timedelta that the timer should run.
         :type time_out: Optional[Union[timedelta, None]]
+        :raises SyntaxError: If neither end_time nor time_out is given.
+        :raises ValueError: If an ISO-8601 string cannot be parsed.
         """
         if start_time is None:
             start_time = datetime.now(datetime.now(UTC).astimezone().tzinfo)
@@ -52,7 +57,7 @@ class TimeOut:
             )
 
     def isexpired(self) -> bool:
-        """Returns whether or not the TimeOut is expired."""
+        """Returns whether or not the TimeOut is expired (needs timezone-aware times)."""
         return self.end_time < datetime.now(
             datetime.now(UTC).astimezone().tzinfo
         )

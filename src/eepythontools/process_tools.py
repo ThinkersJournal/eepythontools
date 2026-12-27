@@ -27,6 +27,8 @@ class RunRepeatedly:
         :type interval: float
         :param function: Callable to run.
         :type function: Callable[[Optional[Any], Optional[Any]], Optional[Any]]
+        :param args: Positional arguments passed to function on each run.
+        :param kwargs: Keyword arguments passed to function on each run.
         """
         self._timer = None
         self.interval = interval
@@ -61,7 +63,10 @@ class RunRepeatedly:
         """
         stop stops the timer for the RunRepeatedly instance.
 
-        :raises TypeError: Raised if the timer is not running.
+        Stopping an already stopped timer does nothing.
+
+        :raises TypeError: Only if the timer was never created, which cannot happen
+            after __init__.
         """
         if self._timer is None:
             raise TypeError("Can not stop a timer that has not started.")

@@ -11,8 +11,11 @@ def is_valid_cusip(cusip: str) -> bool:
     """
     is_valid_cusip checks whether a CUSIP is valid.
 
+    Letters may be lower case.
+
     :param cusip: CUSIP to check.
     :type cusip: str
+    :raises TypeError: If cusip is not a str.
     :return: Whether cusip is a valid CUSIP.
     :rtype: bool
     """
