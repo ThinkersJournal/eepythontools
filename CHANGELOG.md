@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (the number is allocated at gate time)
+
+- Docstrings now match the code for the collection, date/time, finance, function, graph, iterable, process, hypothesis and generic pub/sub tools (7 were wrong, 30 were missing). No behaviour change; 33 tests pin the claims.
+- `MUTATION.md` records `hypothesis_tools.py` (148 mutants, all killed) and `unicode_tools.py` (35 listed, 31 killed, 4 hand-checked).
+
 ## 0.3.0 - 2026-12-27 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** `network_tools.tcp_pubsub` is removed (its classes could not be constructed).
