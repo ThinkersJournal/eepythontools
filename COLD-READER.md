@@ -31,3 +31,7 @@ Stop rule not met: B gaps remain, so this is "stopped at round 4, not converged"
 
 ### After round 4 (2026-12-27)
 B gaps (14) by topic, each with a README sentence and a test red by hand except where noted: contains_all_from signature, types and `max_nesting_depth` (2, 3, 4); TimeOut names and `time_elapsed` (8, 11); `call_based_on_type` argument order and mapping order (12, 13); Graph attributes, permissions, identity and duplicates (14, 15); hypothesis strategies (16: the "never a tuple" and "no arguments" tests not hand-broken); `InheritableObject` (17); Publisher defaults, expiration and buffer wording (21, 24); ISO strings (25, date-only is naive). The Graph remove-permission path is documented, not tested. Round 5 not yet run.
+
+### Round 5 (fresh Sonnet readers, README-only copy, then a second Sonnet code check; not independent), 2026-12-27
+Round 5 (A/B/C/D 14/7/3/1). D: the README said list repeats are counted; the code only checks length and that each item equals some item (`[1, 2]` contains `[1, 1]`) - fixed with a test red by hand. B fixed: timeout constant, TimeOut start, Graph connections and `get_neighbors_with_attribute`, permission hook, add/remove order and `remove_all`, aware-datetime expiration. Round 6 not run.
+Not converged: each round still finds new B gaps and, in two repos, a wrong README sentence (D); stopped at round 5 by this lane, not by the stop rule.
