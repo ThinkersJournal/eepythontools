@@ -1,8 +1,7 @@
 # Roadmap
 
-1. Write `network_tools.tcp_pubsub`, or remove it.
-2. Define what `first_item_must_match` in `contains_all_from` should do; today list items
-   must be equal, so it has no effect.
+1. Done (branch `features`): `network_tools.tcp_pubsub` is removed (its classes could not be constructed and no protocol was written). Breaking.
+2. Done (branch `features`): `first_item_must_match` is kept, accepted, and documented as having no effect (list items are equality-only); pinned by tests including a NaN case.
 3. Done: `tests/test_inheritable_and_function_tools.py` (10 tests; each fails when its behaviour is broken by hand: 6 breaks, 6 red) and `tests/test_hypothesis_tools.py` (already there); 107 tests pass.
 4. Done: the `fastapi` dependency is dropped (no import of it in `src` or `tests`; `uv.lock` loses fastapi, starlette and opentelemetry-api; 97 tests pass).
 5. Done: `strict = true` in `[tool.mypy]`; `mypy` reports no issues in 14 source files (it also passed under `--strict` before the setting was added).

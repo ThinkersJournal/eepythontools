@@ -20,9 +20,6 @@ Modules
 - ``unicode_tools``: caseless Unicode comparisons.
 - ``network_tools.generic_pubsub``: an in-process ``Publisher``.
 
-``network_tools.tcp_pubsub`` does not work: its classes cannot be constructed and no network
-protocol is written.
-
 Install
 -------
 
@@ -130,22 +127,37 @@ Also worth knowing:
 - ``contains_all_from`` raises ``ExceededMaxNestingDepth`` for nine or more nested containers (lists or
   mappings, in any mix) at the default ``max_nesting_depth`` of 10, and compares eight: comparing the value at the
   bottom takes a level too. It raises ``ExceededMaxProcessingTime`` after 30 seconds
-  (``CONTAINS_ALL_FROM_TIMEOUT``, a module constant); both
+  (``CONTAINS_ALL_FROM_TIMEOUT``, a ``timedelta`` rather than seconds, looked up at every check, so assigning
+  a new value to it in ``collection_tools`` takes effect on the next call); both
   exceptions are in ``collection_tools``.
 - ``TimeOut`` raises ``SyntaxError`` with neither an end nor a duration. Give ``TimeOut`` date strings and
   ``datetime`` values a time zone; naive ones raise ``TypeError`` when compared (in ``isexpired()``, ``time_elapsed()`` and
   ``time_remaining()``).
-- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``.
+- ``time_elapsed()`` and ``time_remaining()`` return a ``timedelta``; ``time_elapsed()`` keeps
+  growing after expiry and is not capped at the duration.
+- ``TimeOut``'s three arguments are required and named ``start_time``, ``end_time`` and
+  ``time_out``, and ``isexpired()`` looks only at the end. A ``start_time`` of ``None`` is read once, in
+  ``__init__``, as the current time in the local time zone (an aware ``datetime``) and is never re-read;
+  ``time_elapsed()`` and ``time_remaining()`` measure against the real clock at each call.
 - A subscriber's deque never blocks: poll it, and take items with ``popleft()``, which raises
   ``IndexError`` when it is empty. Neither ``add_subscriber`` nor ``remove_subscriber`` waits
   for the subscriber's thread.
 - A full subscriber buffer drops its oldest item. With ``Publisher(exception_on_buffer_full=True)``
   the ``publish`` that fills a buffer raises ``BufferError``, after delivering to every
-  subscriber.
+  subscriber; that is the publish that brings it to ``buffer_size`` items, before anything is
+  dropped, and every later publish raises again while the buffer stays full.
+- ``add_subscriber``'s ``buffer_size`` defaults to 32 and the subscriber function's return value is
+  ignored; ``publish(name, data, expiration=None)`` delivers nothing once a naive ``datetime``
+  ``expiration`` has passed, and returns without raising ``BufferError``. An aware ``expiration`` raises
+  ``TypeError``, but only if the topic has at least one subscriber.
+- ``first_item_must_match`` is accepted and has no effect: list items match only by equality, so
+  the first matching item and any matching item give the same answer.
 - ``contains_all_from`` matches mappings by containment, but a list item only by equality: a mapping
   or list inside a list must be equal, so ``[{"a": [1, 2]}]`` does not contain ``[{"a": [2]}]``.
-  It ignores the order of list items but counts repeats: ``[1, 2, 3]``
-  contains ``[3, 1]``, and ``[1]`` does not contain ``[1, 1]``.
+  It ignores the order of list items. It checks only that the first list is at least as long as the
+  second and that each item of the second equals some item of the first, without using an item up:
+  ``[1, 2, 3]`` contains ``[3, 1]`` and ``[1, 2]`` contains ``[1, 1]``, and ``[1]`` does not
+  contain ``[1, 1]`` (too short).
 - If ``TimeOut`` gets an end and a duration, the end wins. After expiry ``time_remaining()`` is
   negative, and a start in the future does not change it (it is the time to the end). Naive
   date strings and datetimes are accepted by the constructor and fail with ``TypeError`` when first compared (``isexpired()``, ``time_elapsed()``, ``time_remaining()``);
@@ -158,19 +170,49 @@ Also worth knowing:
   and the ``_or_equal`` pair) casefold and normalise to NFD, so ``"e\u0301"`` equals ``"\u00e9"``
   but ``"e"`` does not equal ``"\u00e9"``.
 - ``call_based_on_type`` takes any mapping and passes extra arguments on to the function.
+  The function is called as ``function(variable, *args, **kwargs)``, and keys are tried in the
+  mapping's own order (insertion order for a plain ``dict``).
 - A node may be its own neighbour, and ``remove_graph_neighbor`` on a non-neighbour raises
   ``GraphNeighborDoesNotExistError``.
+- A ``GraphNode`` has a ``node_id`` (1, 2, ... in the order its ``Graph`` creates them), an ``edge`` list of
+  ``GraphConnection`` objects whose ``graph_neighbor`` is the node and whose other fields (``direction``,
+  ``distance``, ``capacity``, ``latency``, ``weight``, ``cost``) are ``None``; ``get_neighbors_with_attribute(name)``
+  returns the neighbours whose own node has an attribute called ``name`` (the connection's fields are not
+  searched, and the attribute's value is ignored);
+  ``Graph(nodes_need_permission_to_add=True)`` and ``nodes_need_permission_to_remove`` let a neighbour's
+  ``request_to_add_graph_neighbor`` or ``request_to_remove_graph_neighbor`` refuse with
+  ``GraphNodePermissionDeniedError``. There is no traversal.
+- The permission hook is a method, ``request_to_add_graph_neighbor(self, neighbor) -> bool``, that returns
+  ``True`` unless a subclass of ``GraphNode`` overrides it (``GraphNode(graph)`` takes only the graph).
+  ``first.add_graph_neighbor(second)`` appends the edge to ``first`` and, only when
+  ``nodes_need_permission_to_add`` is set, first calls ``second.request_to_add_graph_neighbor(first)``; ``False``
+  raises ``GraphNodePermissionDeniedError`` and adds nothing, and the duplicate check runs before the permission check.
+  ``remove_graph_neighbor(neighbor, remove_all=True)`` removes every duplicate edge to that neighbour, or only the
+  first with ``remove_all=False``; it asks permission once, after checking that an edge exists.
+- ``has_graph_neighbor`` compares by identity (``is``), not ``==``, and ``Graph(graph_duplication_allowed=True)``
+  makes ``add_graph_neighbor`` append duplicates instead of raising.
+- The graph exceptions (``GraphError`` and its subclasses ``GraphNodeDuplicationError``,
+  ``GraphNeighborDoesNotExistError`` and ``GraphNodePermissionDeniedError``) are in ``graph_tools``.
 - ``publish`` to a topic nobody subscribed to does nothing. ``remove_subscriber`` raises
   ``KeyError`` for an unknown topic or name. Adding a name twice replaces its buffer: the
   first subscriber's thread keeps running but receives nothing more.
+- ``anytuple()`` always makes a one-item tuple, none of the strategies takes arguments, and
+  ``anything()`` itself never produces a tuple.
+- ``InheritableObject`` discards the arguments it is given and stores nothing.
 - ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
   function.
 - ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
   are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
   and lists count together toward the nesting limit.
+- Any two iterables other than ``str`` and ``bytes`` are compared by their items whatever their types, so
+  ``{1, 2, 3}`` contains ``[1, 2]`` and a mapping against a list compares the mapping's keys.
+- The signature is ``contains_all_from(x_operand, y_operand, first_item_must_match=False,
+  max_nesting_depth=10)``; the two further parameters that start with an underscore are internal.
+- ``max_nesting_depth`` is an ordinary argument, positional or keyword, set per call.
 - ``TimeOut`` dates must be ISO 8601 strings (``ValueError`` otherwise) or ``datetime`` values,
   and a duration must be a ``timedelta`` (``TypeError`` otherwise). ``time_elapsed()`` is
-  negative before the start.
+  negative before the start. A date-only string such as ``"2000-01-01"`` is accepted but naive, so it
+  raises ``TypeError`` when compared.
 - A key of ``call_based_on_type``'s mapping may be a tuple of types.
 - ``RunRepeatedly``'s timer thread is not a daemon: call ``stop()`` or the program will not exit.
 - A ``GraphNode`` is not hashable, and a ``Graph`` keeps no list of its nodes.
