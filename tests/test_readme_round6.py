@@ -149,3 +149,33 @@ def test_r6_caseless_functions_return_bool() -> None:
     for function in functions:
         for first, second in (("a", "A"), ("a", "b"), ("b", "a")):
             assert type(function(first, second)) is bool
+
+
+def test_r7_contains_all_from_iterable_against_non_iterable_is_false() -> None:
+    assert contains_all_from(5, [1]) is False
+    assert contains_all_from([1], 5) is False
+
+
+def test_r7_timeout_duration_is_measured_from_start_time() -> None:
+    start = datetime(2100, 1, 1, tzinfo=UTC)
+    timer = TimeOut(start, None, timedelta(days=1))
+    assert timer.end_time == datetime(2100, 1, 2, tzinfo=UTC)
+
+
+def test_r7_publish_registers_public_subscription_unless_disabled() -> None:
+    publisher = Publisher()
+    publisher.publish("shown", 1)
+    publisher.publish("hidden", 1, public_subscription=False)
+    assert "shown" in publisher.public_subscriptions
+    assert "hidden" not in publisher.public_subscriptions
+
+
+def test_r7_run_repeatedly_start_on_running_timer_does_nothing() -> None:
+    repeater = RunRepeatedly(60, lambda: None)
+    try:
+        first_timer = repeater._timer
+        repeater.start()
+        assert repeater._timer is first_timer
+        assert repeater.is_running is True
+    finally:
+        repeater.stop()

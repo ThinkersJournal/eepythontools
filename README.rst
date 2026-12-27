@@ -148,7 +148,8 @@ Also worth knowing:
   subscriber; that is the publish that brings it to ``buffer_size`` items, before anything is
   dropped, and every later publish raises again while the buffer stays full.
 - ``add_subscriber``'s ``buffer_size`` defaults to 32 and the subscriber function's return value is
-  ignored; ``publish(name, data, expiration=None)`` delivers nothing once a naive ``datetime``
+  ignored; ``publish(name, data, expiration=None, public_subscription=True)`` appends ``name`` to the publisher's
+  ``public_subscriptions`` list unless ``public_subscription=False``, and delivers nothing once a naive ``datetime``
   ``expiration`` has passed by the local clock (``datetime.now()``), and returns without raising ``BufferError``. An aware ``expiration`` raises
   ``TypeError``, but only if the topic has at least one subscriber.
 - ``first_item_must_match`` is accepted and has no effect: list items match only by equality, so
@@ -159,6 +160,8 @@ Also worth knowing:
   second and that each item of the second equals some item of the first, without using an item up:
   ``[1, 2, 3]`` contains ``[3, 1]`` and ``[1, 2]`` contains ``[1, 1]``, and ``[1]`` does not
   contain ``[1, 1]`` (too short).
+- A duration alone sets the end to ``start_time + time_out``, so with a ``start_time`` in the future the
+  timer ends that long after the start, not after now.
 - If ``TimeOut`` gets an end and a duration, the end wins and the duration is ignored, even if it is not a ``timedelta``. After expiry ``time_remaining()`` is
   negative, and a start in the future does not change it (it is the time to the end). Naive
   date strings and datetimes are accepted by the constructor and fail with ``TypeError`` when first compared (``isexpired()``, ``time_elapsed()``, ``time_remaining()``);
@@ -203,7 +206,8 @@ Also worth knowing:
 - ``InheritableObject`` discards the arguments it is given and stores nothing.
 - ``RunRepeatedly(interval, function, *args, **kwargs)`` passes the extra arguments to the
   function. ``interval`` is in seconds, measured from the start of one call to the start of the next;
-  ``start()`` takes no arguments, and ``stop()`` on a stopped timer does nothing.
+  ``start()`` takes no arguments and does nothing on a timer that is already running (as does ``stop()`` on a
+  stopped one).
 - ``contains_all_from`` treats sets by subset and ``bytes`` whole, like ``str``; other values
   are compared with ``==``, and a missing key or a different value gives ``False``. Mappings
   and lists count together toward the nesting limit.
@@ -211,7 +215,8 @@ Also worth knowing:
   ``{1, 2, 3}`` contains ``[1, 2]`` and a mapping against a list compares the mapping's keys.
   Both operands are turned into lists first, so a generator passed in is used up. Any such iterable
   contains an empty one, an empty first operand contains only an empty second, and two values that
-  are not iterables are compared with ``==``.
+  are not iterables are compared with ``==``. An iterable against a non-iterable (``5`` against
+  ``[1]``, either way round) gives ``False``, never an error.
 - The signature is ``contains_all_from(x_operand, y_operand, first_item_must_match=False,
   max_nesting_depth=10)``; the two further parameters that start with an underscore are internal.
 - ``max_nesting_depth`` is an ordinary argument, positional or keyword, set per call.
